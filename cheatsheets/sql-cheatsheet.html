@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL — Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- EDIT THEME ① : swap these two display/body fonts for a distinct look -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* EDIT THEME ② : two palettes. DARK is the default (page loads dark) and the
+     toggle in the toolbar switches to LIGHT. In each theme, the only thing you
+     usually change per-sheet is --accent (and --accent-soft). Keep code surfaces
+     dark in BOTH themes — it reads well and keeps the two looking related. */
+
+  /* ---- DARK (default) ---- */
+  :root,[data-theme="dark"]{
+    --bg:#150f18;
+    --paper:#201725;
+    --ink:#f6edf8;
+    --ink-soft:#b9a6bf;
+    --line:#2d2232;
+    --line-strong:#44344c;
+    --accent:#e879f9;
+    --accent-soft:#f5b8ff;
+    --green:#6ee7b7;
+    --code-bg:#0c080e;
+    --code-ink:#f2eaf4;
+    --code-dim:#95849b;
+    --code-ph:#fcd34d;
+    --code-green:#6ee7b7;
+    --on-accent:#1b0b1f;
+    --radius:10px;
+    --dot:.7px;
+    --font-display:'Source Serif 4',Georgia,serif;
+    --font-body:'Public Sans',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  /* ---- LIGHT (toggle target) ---- */
+  [data-theme="light"]{
+    --bg:#faf2fb;
+    --paper:#ffffff;
+    --ink:#27172b;
+    --ink-soft:#6b5572;
+    --line:#eadcef;
+    --line-strong:#dbc4e3;
+    --accent:#a21caf;
+    --accent-soft:#c026d3;
+    --green:#047857;
+    --code-bg:#120b15;
+    --code-ink:#f2eaf4;
+    --code-dim:#95849b;
+    --code-ph:#fcd34d;
+    --code-green:#6ee7b7;
+    --on-accent:#ffffff;
+    --dot:.6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;transition:background-color .3s ease}
+  body,.topic,.scenario,.panel-pad,.btn,.search input,.toast,.cmd,.type{transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) var(--dot),transparent var(--dot));background-size:22px 22px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  header{padding:64px 0 26px}
+  .kicker{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2.5rem,8vw,4.2rem);line-height:.98;letter-spacing:-.025em;margin-bottom:16px}
+  h1 .mark{color:var(--accent);font-family:var(--font-mono);font-size:.62em;font-weight:600}
+  .lede{font-size:1.05rem;color:var(--ink-soft);max-width:54ch}
+  .lede code{font-family:var(--font-mono);font-size:.85em;color:var(--accent)}
+  .hint{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);margin-top:14px;border-left:2px solid var(--accent);padding-left:10px}
+  .controls{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:18px 0 14px;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font-family:var(--font-mono);font-size:.9rem;padding:12px 14px 12px 40px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45}
+  .btn{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;padding:11px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink-soft);cursor:pointer;transition:all .18s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+  .panel.open{grid-template-rows:1fr;margin-bottom:26px}
+  .panel-inner{overflow:hidden}
+  .panel-pad{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);padding:20px 22px;margin-top:2px}
+  .panel-pad h3{font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:3px}
+  .panel-pad .sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);margin-bottom:16px}
+  .gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px 24px}
+  .gloss dt{font-family:var(--font-mono);font-size:.82rem;color:var(--accent);margin-bottom:3px}
+  .gloss dd{font-size:.9rem;color:var(--ink-soft);line-height:1.5}
+  .index{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+  .index a{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:99px;transition:all .15s}
+  .index a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .index a.lead{border-color:var(--accent);color:var(--accent)}
+  .index a.lead:hover{background:var(--accent);color:var(--on-accent)}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--font-display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em}
+  .section-head .meta{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim)}
+  section{margin-bottom:14px;scroll-margin-top:90px}
+  .topic{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+  .topic-head{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .topic-head:hover .topic-title{color:var(--accent)}
+  .num{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);border:1px solid var(--line-strong);border-radius:6px;padding:3px 7px;flex-shrink:0}
+  .topic-title{font-family:var(--font-display);font-size:1.3rem;font-weight:600;letter-spacing:-.01em;transition:color .2s;flex:1}
+  .topic-sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);font-weight:400}
+  .chev{flex-shrink:0;transition:transform .3s ease;color:var(--ink-soft)}
+  .topic.open .chev,.scenario.open .chev{transform:rotate(90deg)}
+  .topic-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .topic.open .topic-body{grid-template-rows:1fr}
+  .topic-body-inner{overflow:hidden}
+  .topic-pad{padding:0 20px 22px;border-top:1px solid var(--line)}
+  .group-label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft);margin:22px 0 10px}
+  .scenario{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden;margin-bottom:10px}
+  .scn-head{display:flex;align-items:center;gap:13px;width:100%;padding:16px 18px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .scn-head:hover .scn-q{color:var(--accent)}
+  .scn-icon{flex-shrink:0;width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+  .scn-q{flex:1;font-family:var(--font-display);font-size:1.05rem;font-weight:600;letter-spacing:-.01em;transition:color .2s}
+  .scn-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .scenario.open .scn-body{grid-template-rows:1fr}
+  .scn-inner{overflow:hidden}
+  .scn-pad{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .scn-when{font-size:.92rem;color:var(--ink-soft);margin:14px 0 2px;font-style:italic}
+  .scn-block{margin-top:14px}
+  .block-label{font-family:var(--font-mono);font-size:.71rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:10px}
+  .steps{list-style:none}
+  .step{display:flex;gap:11px;margin-bottom:11px}
+  .step-n{flex-shrink:0;width:22px;height:22px;margin-top:7px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-family:var(--font-mono);font-size:.68rem;color:var(--accent)}
+  .step-main{flex:1;min-width:0}
+  .step-note{font-size:.88rem;color:var(--ink-soft);margin:3px 0 0 2px}
+  .copy-all{margin-top:4px;font-family:var(--font-mono);font-size:.73rem;padding:9px 14px;border:1px dashed var(--line-strong);border-radius:8px;background:none;color:var(--ink-soft);cursor:pointer;transition:all .15s}
+  .copy-all:hover{border-color:var(--accent);color:var(--accent)}
+  .copy-all.done{color:var(--green);border-color:var(--green)}
+  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin:6px 0 18px}
+  .type{display:flex;gap:9px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
+  .type b{font-family:var(--font-mono);color:var(--code-ph);font-size:.78rem;flex-shrink:0;white-space:nowrap}
+  .type span{font-size:.84rem;color:var(--code-dim)}
+  .conv-rule{font-size:.92rem;color:var(--ink-soft);margin-bottom:8px}
+  .conv-rule code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .cmd{display:flex;align-items:stretch;gap:0;margin-bottom:8px;border-radius:8px;overflow:hidden;border:1px solid #232a33;background:var(--code-bg)}
+  .cmd-code{flex:1;font-family:var(--font-mono);font-size:.84rem;color:var(--code-ink);padding:9px 14px;overflow-x:auto;white-space:pre;line-height:1.7;display:flex;align-items:center;flex-wrap:wrap}
+  .cmd-code .lit{white-space:pre}
+  .ph{font-family:var(--font-mono);font-size:.84rem;background:color-mix(in srgb,var(--code-ph) 15%,transparent);color:var(--code-ph);border:none;border-bottom:1px dashed var(--code-ph);padding:1px 2px;margin:0 1px;outline:none;border-radius:3px 3px 0 0;transition:background .15s;min-width:1ch}
+  .ph::placeholder{color:var(--code-ph);opacity:.55;font-style:italic}
+  .ph:focus{background:color-mix(in srgb,var(--code-ph) 28%,transparent)}
+  .ph.filled{color:var(--code-green);border-bottom-color:var(--code-green);background:color-mix(in srgb,var(--code-green) 16%,transparent)}
+  .copy{flex-shrink:0;border:none;border-left:1px solid #232a33;background:#161b22;color:var(--code-dim);font-family:var(--font-mono);font-size:.7rem;padding:0 15px;cursor:pointer;transition:all .15s;letter-spacing:.05em;align-self:stretch}
+  .copy:hover{background:#1c232c;color:var(--code-ink)}
+  .copy.done{color:var(--code-green)}
+  .desc{font-size:.92rem;color:var(--ink-soft);margin:1px 0 13px 2px}
+  .desc code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .no-results{display:none;text-align:center;padding:50px 0;color:var(--ink-soft);font-family:var(--font-mono);font-size:.9rem}
+  footer{padding:40px 0 70px;margin-top:30px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:.74rem;color:var(--code-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);width:min(560px,calc(100% - 36px));z-index:60;background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px -12px rgba(20,20,30,.35);padding:18px 20px 19px;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .35s}
+  .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .toast-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .toast-badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-accent);background:var(--green);padding:3px 8px;border-radius:99px}
+  .toast-title{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);flex:1}
+  .toast-close{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:1.2rem;line-height:1;padding:2px 4px;border-radius:6px}
+  .toast-close:hover{color:var(--accent);background:var(--line)}
+  .toast-cmd{font-family:var(--font-mono);font-size:.82rem;color:var(--code-ink);background:var(--code-bg);border-radius:8px;padding:9px 12px;margin-bottom:12px;overflow-x:auto;white-space:pre;max-height:150px}
+  .toast-body{font-size:1rem;color:var(--ink);line-height:1.6}
+  .toast-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 0 14px;width:100%}
+  .toast.show .toast-progress{animation:drain 7s linear forwards}
+  @keyframes drain{from{width:100%}to{width:0%}}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+  @media(max-width:540px){header{padding:42px 0 22px}.topic-sub{display:none}.cmd-code{font-size:.79rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header>
+    <div class="kicker">SQL · queries &amp; data · PostgreSQL · MySQL · SQL Server</div>
+    <h1><span class="mark">▦</span> sql</h1>
+    <p class="lede">A query is a pipeline of sets, not a loop. This sheet covers the clauses you reach for, the <code>NULL</code> and <code>JOIN</code> traps, window functions, transactions, and the dialect differences that break copy-paste.</p>
+    <p class="hint">⌨ Gold blanks like <code>&lt;table&gt;</code> are editable. ⊕ Copying explains the clause. ☀/☾ toggles light &amp; dark.</p>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search…  e.g. JOIN, NULL" autocomplete="off">
+    </label>
+    <button class="btn" id="themeBtn" aria-label="Toggle light and dark mode">☀ Light</button>
+    <button class="btn" id="glossaryBtn">Glossary</button>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+  </div>
+
+  <div class="panel glossary" id="glossary">
+    <div class="panel-inner"><div class="panel-pad">
+      <h3>SQL glossary</h3>
+      <div class="sub">the database words, in plain language</div>
+      <dl class="gloss gloss-grid" id="glossList"></dl>
+    </div></div>
+  </div>
+
+  <nav class="index" id="index"></nav>
+  <main id="content"></main>
+  <div class="no-results" id="noResults">Nothing matches that search.</div>
+
+  <footer>
+    <span>Think in sets, not rows. Empty blanks copy as placeholders.</span>
+    <span><a href="#top">↑ back to top</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-top"><span class="toast-badge">copied</span><span class="toast-title">what this does</span><button class="toast-close" id="toastClose" aria-label="Dismiss">×</button></div>
+  <div class="toast-cmd" id="toastCmd"></div>
+  <div class="toast-body" id="toastBody"></div>
+  <div class="toast-progress"></div>
+</div>
+
+<script>
+/* =================================================================
+   EDIT CONTENT ② : PLACEHOLDER STYLE
+   'angle'     →  <name>   (use for CLI / shells / most languages)
+   'guillemet' →  ‹name›   (use when the language uses literal < >,
+                            e.g. HTML/XML markup, regex, Apex generics)
+   ================================================================= */
+const PLACEHOLDER_STYLE = 'angle';
+
+/* ===================== SCENARIOS ===================== */
+const SCENARIOS = [
+  {
+    q:`Find the latest row per group`,
+    when:`The classic “top one per category” report. A window function ranks rows inside each group, then an outer query keeps the winner.`,
+    blocks:[
+      { label:`One winner per group`, steps:[
+        [`WITH ranked AS (SELECT <cols>, ROW_NUMBER() OVER (PARTITION BY <group> ORDER BY <sort> DESC) AS rn FROM <table>) SELECT <cols> FROM ranked WHERE rn = 1;`,`ROW_NUMBER assigns 1 to the newest row in each partition. Wrap the window function in a CTE because WHERE is evaluated before SELECT and cannot see rn.`],
+      ]},
+      { label:`Ties share the top rank`, steps:[
+        [`WITH ranked AS (SELECT <cols>, RANK() OVER (PARTITION BY <group> ORDER BY <sort> DESC) AS rnk FROM <table>) SELECT <cols> FROM ranked WHERE rnk = 1;`,`RANK gives tied rows the same position and leaves a gap after them; DENSE_RANK does not. Pick deliberately when ties matter — ROW_NUMBER always returns exactly one row per group.`],
+      ]},
+    ]
+  },
+  {
+    q:`Upsert one row`,
+    when:`Insert a row, or update it if the key already exists. The syntax is one of the least portable parts of SQL, so use the block for your database.`,
+    blocks:[
+      { label:`PostgreSQL / SQLite`, steps:[
+        [`INSERT INTO <table> (<id>, <value>) VALUES (<id>, <value>) ON CONFLICT (<id>) DO UPDATE SET <value> = EXCLUDED.<value>;`,`ON CONFLICT needs a unique or primary-key constraint on the conflict target. EXCLUDED is the row you tried to insert. The whole statement is atomic.`],
+      ]},
+      { label:`MySQL 8.0.19+`, steps:[
+        [`INSERT INTO <table> (<id>, <value>) VALUES (<id>, <value>) AS new ON DUPLICATE KEY UPDATE <value> = new.<value>;`,`The alias form avoids the deprecated VALUES() function. Older MySQL versions use VALUES(value) instead. The duplicate key must be a unique or primary key.`],
+      ]},
+      { label:`SQL Server / Oracle / Postgres 15+`, steps:[
+        [`MERGE INTO <target> t USING <source> s ON t.<id> = s.<id> WHEN MATCHED THEN UPDATE SET <value> = s.<value> WHEN NOT MATCHED THEN INSERT (<id>, <value>) VALUES (s.<id>, s.<value>);`,`MERGE is powerful but implementations differ in concurrency behavior. A unique constraint is still the final guarantee; test concurrent writers rather than trusting MERGE alone.`],
+      ]},
+    ]
+  },
+  {
+    q:`Find and remove duplicate rows`,
+    when:`First prove the duplicates exist, then delete all but one of each key. Never delete straight from a grouped count.`,
+    blocks:[ { label:`Detect, then delete ⚠️`, steps:[
+      [`SELECT <key>, COUNT(*) AS n FROM <table> GROUP BY <key> HAVING COUNT(*) > 1;`,`Detection is harmless: group by the natural key and keep only groups with more than one row. Decide which duplicate should survive before writing any DELETE.`],
+      [`WITH ranked AS (SELECT <id>, ROW_NUMBER() OVER (PARTITION BY <key> ORDER BY <sort> DESC) AS rn FROM <table>) DELETE FROM <table> WHERE <id> IN (SELECT <id> FROM ranked WHERE rn > 1);`,`Keep the row with rn = 1 in each key and delete the rest by primary key. Run the inner SELECT alone first, back up the table, and wrap the DELETE in a transaction.`],
+    ]}]
+  },
+  {
+    q:`Query a date range without off-by-one`,
+    when:`Timestamps and dates need different boundaries. A half-open range is the safest habit and keeps predicates index-friendly.`,
+    blocks:[ { label:`Use start inclusive, end exclusive`, steps:[
+      [`SELECT <cols> FROM <table> WHERE <ts> >= <start> AND <ts> < <end>;`,`The start is included and the end is excluded. That covers every instant in the interval exactly once and works whether the column stores a date or a timestamp.`],
+      [`SELECT <cols> FROM <table> WHERE <ts> >= DATE '2026-11-01' AND <ts> < DATE '2026-12-01';`,`For a November report, use the first day of November and the first day of December. Avoid BETWEEN on timestamps: it includes the end date at midnight and silently misses the rest of that day.`],
+    ]}]
+  },
+  {
+    q:`See why a query is slow`,
+    when:`Read the plan before adding an index. The planner tells you which scan it chose and how many rows it expected.`,
+    blocks:[ { label:`Measure, then index`, steps:[
+      [`EXPLAIN ANALYZE SELECT <cols> FROM <table> WHERE <predicate>;`,`PostgreSQL runs the query and reports actual time and rows per node. Look for large sequential scans, big estimate errors, and repeated inner loops. For writes, wrap it in a transaction and roll back.`],
+      [`CREATE INDEX <idx> ON <table> (<column>);`,`Index the columns used by selective filters, joins and sort order. A B-tree helps equality and range predicates; functions on the column usually block its use.`],
+    ]}]
+  },
+  {
+    q:`Change several rows atomically`,
+    when:`A business operation that touches more than one statement must succeed or fail as a unit.`,
+    blocks:[
+      { label:`Commit the change`, steps:[
+        [`BEGIN;`,`Start a transaction. Changes are visible only to this session until COMMIT, and other writers may block depending on isolation.`],
+        [`UPDATE <table> SET <col> = <value> WHERE <predicate>;`,`Run the predicate as a SELECT first. Inside a transaction you can still ROLLBACK the whole change.`],
+        [`COMMIT;`,`Make the changes durable and release locks. If anything failed, close the transaction with ROLLBACK instead.`],
+      ]},
+      { label:`Abort the change`, steps:[
+        [`ROLLBACK;`,`Discard every change made since BEGIN. In psql, an error aborts the transaction; you must roll back before issuing another statement.`],
+      ]},
+    ]
+  },
+];
+
+/* ===================== REFERENCE ===================== */
+const REFERENCE = {
+  sectionTitle:`The Query Engine`,
+  sectionMeta:`clause order · joins · safe shapes`,
+  accTitle:`Query model`,
+  accSub:`sets, not loops`,
+  blocks:[
+    { label:`Logical clause order`, kind:'grid', items:[
+      [`FROM / JOIN`,`build the row set`],
+      [`WHERE`,`filter rows before grouping`],
+      [`GROUP BY`,`collapse to one row per group`],
+      [`HAVING`,`filter groups after aggregation`],
+      [`SELECT`,`compute and alias columns`],
+      [`DISTINCT`,`deduplicate the selected rows`],
+      [`ORDER BY`,`sort the final result`],
+      [`LIMIT / OFFSET`,`return a window of rows`],
+    ]},
+    { label:`The orienting rule`, kind:'rule', html:`Think in sets, not rows. Build the <code>FROM</code> and <code>WHERE</code> shape first, check the grain, then aggregate. If a join multiplies rows, every later <code>SUM</code> and <code>COUNT</code> is suspect.` },
+    { label:`JOIN at a glance`, kind:'grid', items:[
+      [`INNER JOIN`,`only rows with a match on both sides`],
+      [`LEFT JOIN`,`all left rows; NULLs when the right is missing`],
+      [`RIGHT JOIN`,`all right rows; the mirror of LEFT`],
+      [`FULL OUTER JOIN`,`all rows from both sides`],
+      [`CROSS JOIN`,`every combination: a cartesian product`],
+      [`SEMI JOIN`,`EXISTS: left rows with at least one match`],
+      [`ANTI JOIN`,`NOT EXISTS: left rows with no match`],
+    ]},
+    { label:`Safe starting points`, kind:'cmds', items:[
+      [`SELECT <cols> FROM <table> WHERE <predicate> ORDER BY <sort> LIMIT <n>;`,`Inspect, then narrow.`,`Start with an explicit column list and a deterministic ORDER BY. LIMIT without ORDER BY returns an arbitrary set of rows.`],
+      [`SELECT <group>, COUNT(*) FROM <table> GROUP BY <group> HAVING COUNT(*) > <n>;`,`Find duplicate or heavy groups.`,`WHERE filters rows; HAVING filters groups. This is the quickest way to check the grain before joining another table.`],
+      [`SELECT a.<cols>, b.<cols> FROM <a> a LEFT JOIN <b> b ON b.<fk> = a.<id>;`,`Keep unmatched left rows.`,`Put extra filters on b in the ON clause. A WHERE b.col = ... after a LEFT JOIN silently removes the unmatched rows and turns it into an inner join.`],
+    ]},
+  ]
+};
+
+/* ===================== DATA ===================== */
+const DATA = [
+  { id:"select", title:"SELECT & WHERE", sub:"project · filter · order", groups:[
+    { label:"Shape a result", items:[
+      [`SELECT <cols> FROM <table>;`,`Choose explicit columns.`,`Projection: list only what you need. SELECT * is fine for exploration but brittle in application code because a schema change silently alters the result shape.`],
+      [`SELECT <expr> AS <alias> FROM <table>;`,`Name an expression.`,`An alias makes a computed column readable and gives clients a stable name. Most databases cannot use that alias in WHERE because WHERE runs before SELECT.`],
+      [`SELECT DISTINCT <col> FROM <table>;`,`Return unique values.`,`DISTINCT applies to the whole selected row, not just the last column. It often hides duplicate-row bugs and can cost a sort or hash; use GROUP BY when you also aggregate.`],
+      [`SELECT <cols> FROM <table> ORDER BY <col> DESC LIMIT <n>;`,`Return the top N rows.`,`ORDER BY must run before LIMIT. Add a tie-breaker such as the primary key, or rows with equal sort values can come back in a different order on each run.`],
+    ]},
+    { label:"Filter safely", items:[
+      [`SELECT <cols> FROM <table> WHERE <col> = <value>;`,`Filter rows with a predicate.`,`WHERE runs before grouping. Use single quotes around string literals; in standard SQL double quotes mean an identifier, not a string.`],
+      [`SELECT <cols> FROM <table> WHERE <a> AND (<b> OR <c>);`,`Parenthesize OR groups.`,`AND binds tighter than OR. Without parentheses, the query can look right while returning far too many rows. Add parentheses even when precedence happens to match your intent.`],
+      [`SELECT <cols> FROM <table> WHERE <col> IS NULL;`,`Test for NULL.`,`NULL is not equal to anything, including itself, so col = NULL never matches. Use IS NULL or IS NOT NULL, and COALESCE(col, fallback) when you want a default value.`],
+      [`SELECT <cols> FROM <table> WHERE <col> BETWEEN <low> AND <high>;`,`Use an inclusive range.`,`BETWEEN includes both ends. For timestamps prefer a start-inclusive, end-exclusive range; otherwise you miss the rest of the end day or include the next one.`],
+    ]},
+  ]},
+  { id:"joins", title:"JOINs", sub:"match · keep · multiply", groups:[
+    { label:"The main joins", items:[
+      [`SELECT * FROM <a> INNER JOIN <b> ON b.<a_id> = a.<id>;`,`Keep only matching rows.`,`INNER JOIN returns rows with a match on both sides. If the join key is not unique, one row becomes many: check the grain before aggregating.`],
+      [`SELECT * FROM <a> LEFT JOIN <b> ON b.<a_id> = a.<id>;`,`Keep every left row.`,`LEFT JOIN fills b's columns with NULL when there is no match. Put filters on b in the ON clause; a WHERE filter on b removes unmatched rows and turns this into an inner join.`],
+      [`SELECT * FROM <a> FULL OUTER JOIN <b> ON b.<a_id> = a.<id>;`,`Keep both sides.`,`FULL OUTER JOIN returns matches plus unmatched rows from both tables. It is useful for reconciliation; MySQL does not support it directly.`],
+      [`SELECT * FROM <a> CROSS JOIN <b>;`,`Generate every combination.`,`A cartesian product: every a row paired with every b row. Useful for calendars or combinations; usually an accident when a join condition is missing.`],
+    ]},
+    { label:"Patterns worth naming", items:[
+      [`SELECT * FROM <a> WHERE NOT EXISTS (SELECT 1 FROM <b> WHERE b.<a_id> = a.<id>);`,`Anti-join: rows with no match.`,`Usually safer than NOT IN, especially when the subquery can return NULL. The database can stop at the first match and never duplicate an a row.`],
+      [`SELECT * FROM <a> WHERE EXISTS (SELECT 1 FROM <b> WHERE b.<a_id> = a.<id>);`,`Semi-join: rows with a match.`,`Returns each a row at most once, even if b has many matches. That is the difference from an INNER JOIN, which would duplicate the left row.`],
+      [`SELECT e.<name>, m.<name> AS manager FROM <employee> e LEFT JOIN <employee> m ON e.<manager_id> = m.<id>;`,`Self join.`,`Alias the same table twice to compare rows within it. LEFT JOIN keeps employees who have no manager.`],
+    ]},
+  ]},
+  { id:"aggregate", title:"Aggregation", sub:"groups · counts · conditional sums", groups:[
+    { label:"Summarize groups", items:[
+      [`SELECT <group>, COUNT(*) AS n FROM <table> GROUP BY <group>;`,`Count rows per group.`,`COUNT(*) counts rows; COUNT(col) counts non-NULL values; COUNT(DISTINCT col) counts unique non-NULL values. They answer different questions.`],
+      [`SELECT <group>, COUNT(*) FROM <table> GROUP BY <group> HAVING COUNT(*) > <n>;`,`Filter after grouping.`,`WHERE filters rows before aggregation; HAVING filters groups after it. An aggregate cannot appear in WHERE because the groups do not exist yet.`],
+      [`SELECT SUM(CASE WHEN <condition> THEN <amount> ELSE 0 END) AS <total> FROM <table>;`,`Conditional aggregate.`,`Compute several metrics in one pass. The ELSE 0 matters: without it non-matching rows become NULL and SUM ignores them, which may or may not be what you want.`],
+      [`SELECT <group>, STRING_AGG(<col>, ', ' ORDER BY <col>) FROM <table> GROUP BY <group>;`,`String aggregate (Postgres).`,`PostgreSQL orders inside the aggregate; SQL Server uses STRING_AGG(col, ', ') WITHIN GROUP (ORDER BY col). MySQL uses GROUP_CONCAT; SQLite uses group_concat.`],
+    ]},
+    { label:"Check the grain", items:[
+      [`SELECT COUNT(*) AS total, COUNT(<nullable_col>) AS present, COUNT(DISTINCT <id>) AS unique_ids FROM <table>;`,`Three different counts.`,`One query to inspect the grain. If total equals unique_ids, id is unique; if present is less than total, NULLs exist in that column.`],
+      [`SELECT <key>, COUNT(*) FROM <table> GROUP BY <key> HAVING COUNT(*) > 1;`,`Find duplicate keys.`,`The first step in deduplication. Decide which duplicate wins and target it by primary key; deleting by the natural key alone can remove every copy.`],
+      [`SELECT <dimension>, COUNT(*) FILTER (WHERE <condition>) AS <label> FROM <table> GROUP BY <dimension>;`,`Filtered count (Postgres).`,`PostgreSQL's FILTER is cleaner than CASE for conditional counts. SQLite also supports it; MySQL and SQL Server do not.`],
+    ]},
+  ]},
+  { id:"window", title:"Window Functions", sub:"rank · compare · running totals", groups:[
+    { label:"Number and rank", items:[
+      [`SELECT <cols>, ROW_NUMBER() OVER (PARTITION BY <group> ORDER BY <sort> DESC) AS rn FROM <table>;`,`Number rows inside each group.`,`ROW_NUMBER is unique within a partition. Use it to pick exactly one row per group or to build stable pages; it does not tie.`],
+      [`SELECT <cols>, RANK() OVER (PARTITION BY <group> ORDER BY <score> DESC) AS rnk FROM <table>;`,`Rank with gaps after ties.`,`Tied rows share a rank and the next rank is skipped (1, 1, 3). DENSE_RANK does not skip (1, 1, 2). Choose based on whether the gap is meaningful.`],
+      [`SELECT *, LAG(<value>) OVER (ORDER BY <sort>) AS previous FROM <table>;`,`Look at the previous row.`,`LAG and LEAD read a neighboring row without a self join. Add PARTITION BY to reset at each group; the first row returns NULL unless you pass a default.`],
+    ]},
+    { label:"Windows and frames", items:[
+      [`SELECT *, SUM(<amount>) OVER (PARTITION BY <group> ORDER BY <date>) AS running_total FROM <table>;`,`Running total.`,`An ORDER BY inside OVER creates a default frame from the start of the partition to the current row. Add an explicit ROWS BETWEEN clause when the frame is part of the business rule.`],
+      [`SELECT *, AVG(<value>) OVER (ORDER BY <date> ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS moving_avg FROM <table>;`,`Moving average.`,`ROWS counts physical rows; RANGE groups peer rows with equal ORDER BY values. A frame mistake changes the metric silently.`],
+      [`SELECT *, MAX(<value>) OVER (PARTITION BY <group>) AS group_max FROM <table>;`,`A group value on every row.`,`No ORDER BY means the whole partition is the frame. This avoids a self join when each row needs its group's maximum.`],
+      [`SELECT <cols> FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY <group> ORDER BY <sort> DESC) AS rn FROM <table>) t WHERE rn = 1;`,`Latest row per group.`,`Window functions cannot appear in WHERE, so compute the rank in a subquery or CTE and filter in the outer query.`],
+    ]},
+  ]},
+  { id:"cte", title:"CTEs & Subqueries", sub:"name · nest · recurse", groups:[
+    { label:"Name a step", items:[
+      [`WITH <name> AS (SELECT <cols> FROM <table> WHERE <predicate>) SELECT * FROM <name>;`,`Common table expression.`,`A CTE names a subquery so the main query reads top to bottom. It is not automatically materialized; many databases inline it, so check EXPLAIN before assuming it caches.`],
+      [`WITH RECURSIVE <tree> AS (SELECT <id>, <parent_id> FROM <table> WHERE <parent_id> IS NULL UNION ALL SELECT t.<id>, t.<parent_id> FROM <table> t JOIN <tree> ON t.<parent_id> = <tree>.<id>) SELECT * FROM <tree>;`,`Walk a hierarchy.`,`PostgreSQL, MySQL 8+, SQLite and SQL Server support recursive CTEs; SQL Server omits the RECURSIVE keyword. Add a depth limit or cycle guard for untrusted data.`],
+      [`SELECT * FROM <a> WHERE EXISTS (SELECT 1 FROM <b> WHERE b.<a_id> = a.<id>);`,`Correlated subquery.`,`The inner query references the outer row. EXISTS stops at the first hit, which is often faster than wrapping COUNT(*) in a comparison.`],
+    ]},
+    { label:"Choose the shape", items:[
+      [`SELECT <cols> FROM <table> WHERE <id> IN (SELECT <id> FROM <other>);`,`IN subquery.`,`Fine for a small, non-NULL list. If the subquery can produce NULL, NOT IN can return no rows at all; use NOT EXISTS instead.`],
+      [`SELECT <cols> FROM <a> JOIN LATERAL (SELECT <cols> FROM <b> WHERE b.<a_id> = a.<id> ORDER BY <sort> LIMIT 1) x ON true;`,`Top row per parent with LATERAL.`,`The subquery can reference the current a row. PostgreSQL and MySQL 8+ use LATERAL; SQL Server uses CROSS APPLY.`],
+      [`SELECT <cols> FROM (SELECT <cols>, <expr> AS <alias> FROM <table>) t WHERE <alias> = <value>;`,`Filter a computed alias.`,`Most databases cannot use a SELECT alias in WHERE because WHERE is evaluated earlier. Wrap the expression in a subquery or repeat it.`],
+    ]},
+  ]},
+  { id:"dml", title:"INSERT, UPDATE, DELETE", sub:"write · upsert · return", groups:[
+    { label:"Write rows", items:[
+      [`INSERT INTO <table> (<col1>, <col2>) VALUES (<v1>, <v2>);`,`Insert one row.`,`List columns explicitly so a schema change does not break the statement. Dates, booleans and strings each have a proper literal form; avoid storing everything as text.`],
+      [`INSERT INTO <table> (<cols>) SELECT <cols> FROM <source> WHERE <predicate>;`,`Insert from a query.`,`Set-based insert in one statement and one round trip. Make sure the source returns exactly the columns and types the target expects.`],
+      [`UPDATE <table> SET <col> = <value> WHERE <id> = <id>;`,`Update selected rows.`,`Run the WHERE as a SELECT first. A missing predicate updates every row; most clients autocommit, so wrap risky changes in a transaction.`],
+      [`DELETE FROM <table> WHERE <predicate>;`,`Delete rows ⚠️.`,`Check the predicate with SELECT first. DELETE removes rows; TRUNCATE empties the table and may not be transactional. Both are dangerous without a backup.`],
+    ]},
+    { label:"Upsert and return", items:[
+      [`INSERT INTO <table> (<id>, <value>) VALUES (<id>, <value>) ON CONFLICT (<id>) DO UPDATE SET <value> = EXCLUDED.<value>;`,`Upsert on Postgres.`,`ON CONFLICT needs a unique constraint on the conflict target. EXCLUDED is the proposed insert. SQLite uses similar syntax; MySQL and SQL Server do not.`],
+      [`UPDATE <table> SET <col> = <value> WHERE <id> = <id> RETURNING *;`,`Update and return the row.`,`RETURNING makes the read atomic with the write and avoids a second query. PostgreSQL and SQLite support it; SQL Server uses OUTPUT, MySQL needs a separate SELECT.`],
+      [`MERGE INTO <target> t USING <source> s ON t.<id> = s.<id> WHEN MATCHED THEN UPDATE SET <col> = s.<col> WHEN NOT MATCHED THEN INSERT (<id>, <col>) VALUES (s.<id>, s.<col>);`,`Sync many rows with MERGE.`,`Convenient for batch sync, but implementations differ and concurrent MERGE can still race. Keep a unique constraint and test two writers.`],
+    ]},
+  ]},
+  { id:"transactions", title:"Transactions & Locking", sub:"atomic · isolated · blocked", groups:[
+    { label:"Atomic changes", items:[
+      [`BEGIN;`,`Open a transaction.`,`Changes stay private until COMMIT and can be undone with ROLLBACK. Keep the transaction short so locks are held briefly.`],
+      [`ROLLBACK;`,`Discard the transaction.`,`Reverts every change since BEGIN. In psql an error aborts the transaction and you must ROLLBACK before issuing another statement.`],
+      [`SAVEPOINT <name>;`,`Mark a partial rollback point.`,`Undoing later work with ROLLBACK TO SAVEPOINT preserves earlier work. Useful when an optional step may fail inside a larger batch.`],
+    ]},
+    { label:"Concurrency", items:[
+      [`SELECT * FROM <table> WHERE <id> = <id> FOR UPDATE;`,`Lock the selected rows.`,`The lock lasts until the transaction ends. This prevents lost updates but can block other writers; lock rows in a consistent order to avoid deadlocks.`],
+      [`SET TRANSACTION ISOLATION LEVEL READ COMMITTED;`,`Choose an isolation level.`,`Read committed is a common default. Higher levels reduce anomalies but increase blocking and retry pressure; know your database's actual default.`],
+      [`SELECT pg_advisory_lock(<key>);`,`Application-level lock (Postgres).`,`Use it to serialize a job such as a migration or a singleton cron. Keep the critical section short and always release the lock.`],
+      [`SELECT pg_advisory_unlock(<key>);`,`Release the advisory lock.`,`Release it in a finally block or when the session ends. A forgotten lock can block every later worker that uses the same key.`],
+    ]},
+  ]},
+  { id:"tables", title:"Tables & Constraints", sub:"create · alter · protect", groups:[
+    { label:"Define the shape", items:[
+      [`CREATE TABLE <table> (<id> BIGINT PRIMARY KEY, <name> VARCHAR(200) NOT NULL, <created_at> TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);`,`Create a table.`,`Set a primary key, NOT NULL and sensible defaults up front. Choose the timestamp type deliberately: PostgreSQL TIMESTAMPTZ stores an instant, while plain TIMESTAMP does not.`],
+      [`ALTER TABLE <table> ADD COLUMN <col> <type>;`,`Add a column.`,`On a large table this can lock or rewrite depending on the database and default. Add nullable first, backfill, then enforce NOT NULL.`],
+      [`ALTER TABLE <table> ADD CONSTRAINT <fk> FOREIGN KEY (<col>) REFERENCES <other> (<id>);`,`Add a foreign key.`,`The database enforces referential integrity. Index the referencing column or deletes and updates on the parent may scan the child table.`],
+      [`CREATE UNIQUE INDEX <idx> ON <table> (<col>);`,`Enforce uniqueness.`,`A unique index is the reliable base for ON CONFLICT and duplicate prevention. It also speeds lookups by that key.`],
+    ]},
+    { label:"Change with care", items:[
+      [`CREATE INDEX <idx> ON <table> (<col>);`,`Add an index.`,`Indexes speed reads but slow writes and use space. Index selective WHERE, JOIN and ORDER BY columns rather than every column.`],
+      [`DROP TABLE <table>;`,`Drop a table ⚠️.`,`This removes the table and every row in it and cannot be undone without a backup. Check foreign keys, views and application code first.`],
+      [`ALTER TABLE <table> RENAME COLUMN <old> TO <new>;`,`Rename a column.`,`PostgreSQL and MySQL 8+ support this form; SQL Server uses sp_rename. For zero-downtime deploys, ship code that reads both names before removing the old one.`],
+    ]},
+  ]},
+  { id:"performance", title:"Indexes & EXPLAIN", sub:"plans · scans · sargability", groups:[
+    { label:"Read a plan", items:[
+      [`EXPLAIN SELECT <cols> FROM <table> WHERE <predicate>;`,`Estimate without running.`,`The planner shows the access path and estimated rows. A sequential scan on a small table is fine; on a large one, compare against an index scan.`],
+      [`EXPLAIN ANALYZE SELECT <cols> FROM <table> WHERE <predicate>;`,`Run and measure (Postgres).`,`Executes the query and adds actual rows and time per node. For writes, wrap it in a transaction and roll back so the measurement does not change data.`],
+      [`ANALYZE <table>;`,`Refresh planner statistics (Postgres).`,`The planner chooses indexes from statistics. After a bulk load, stale stats cause bad estimates. MySQL uses ANALYZE TABLE; SQL Server uses UPDATE STATISTICS.`],
+    ]},
+    { label:"Keep predicates sargable", items:[
+      [`WHERE <col> = <value>`,`Leave the indexed column bare.`,`Wrapping the column in a function, such as lower(email) = ..., often prevents an index scan. Create an expression index or normalize the value instead.`],
+      [`WHERE <ts> >= <start> AND <ts> < <end>`,`Use a half-open range.`,`This is easier for the planner to turn into an index range than DATE(ts) = ... and avoids the inclusive-end bug.`],
+      [`CREATE INDEX <idx> ON <table> (<col1>, <col2>);`,`Build a composite index.`,`Order matters: equality columns first, then range or sort columns. A query filtering only col2 usually cannot use this index efficiently.`],
+      [`SELECT <cols> FROM <a> WHERE <id> = <id>;`,`One lookup, not a loop.`,`Calling this once per parent row is N+1: one query plus N. Use a join or WHERE id IN (...) to batch the lookups.`],
+      [`SELECT <cols> FROM <table> WHERE <col> = <value>;`,`Keep an index-only path.`,`A covering index includes every column the query needs, so the database can answer from the index. It costs write throughput and space; verify with EXPLAIN before adding one.`],
+    ]},
+  ]},
+  { id:"dialects", title:"Dialect Differences", sub:"limit · literals · JSON", groups:[
+    { label:"Pagination", items:[
+      [`SELECT <cols> FROM <table> ORDER BY <sort> LIMIT <n> OFFSET <m>;`,`LIMIT/OFFSET (Postgres, MySQL, SQLite).`,`Deep offsets get slower because the database still scans and discards rows. Keyset pagination is better for large tables.`],
+      [`SELECT TOP (<n>) <cols> FROM <table> ORDER BY <sort>;`,`TOP (SQL Server).`,`SQL Server's row limit. Without ORDER BY, TOP returns an arbitrary set of rows; add a deterministic sort.`],
+      [`SELECT <cols> FROM <table> ORDER BY <sort> OFFSET <m> ROWS FETCH NEXT <n> ROWS ONLY;`,`Standard OFFSET/FETCH.`,`ANSI SQL pagination supported by SQL Server and Oracle. It has the same deep-offset cost as LIMIT/OFFSET.`],
+    ]},
+    { label:"Functions and types", items:[
+      [`SELECT <a> || <b> AS <label>;`,`Concatenate with ||.`,`Standard SQL and PostgreSQL use ||. MySQL uses CONCAT(a, b); SQL Server uses + and treats NULL differently. || is not portable to MySQL unless PIPES_AS_CONCAT is enabled.`],
+      [`SELECT COALESCE(<col>, <fallback>) FROM <table>;`,`Portable NULL fallback.`,`COALESCE is standard and works across all major dialects. ISNULL (SQL Server) and IFNULL (MySQL) are two-argument shortcuts.`],
+      [`SELECT CURRENT_DATE, CURRENT_TIMESTAMP;`,`Portable current time.`,`CURRENT_DATE and CURRENT_TIMESTAMP are standard. now() is PostgreSQL/MySQL; GETDATE() is SQL Server. TIMESTAMPTZ versus TIMESTAMP is a PostgreSQL distinction.`],
+      [`SELECT <col> ->> 'key' FROM <table>;`,`Read a JSON field (Postgres).`,`PostgreSQL uses -> for JSON and ->> for text. MySQL uses col->>'$.key'; SQLite uses json_extract. JSON operators are not portable.`],
+      [`SELECT <col> FROM <table> WHERE <col> = TRUE;`,`Booleans are not uniform.`,`PostgreSQL has a real boolean type. MySQL treats TRUE as 1, SQL Server has BIT, and Oracle historically used NUMBER(1). Keep the application type and database type aligned.`],
+    ]},
+  ]},
+];
+
+/* ===================== GLOSSARY ===================== */
+const GLOSSARY = [
+  [`Cardinality`,`How many distinct values a column has, or how many rows a step produces. The planner uses it to choose indexes.`],
+  [`Grain`,`What one row represents. “One row per order” and “one row per order line” are different grains; mixing them double-counts.`],
+  [`Predicate`,`The condition in WHERE, ON or HAVING that decides which rows survive.`],
+  [`Projection`,`The list of columns a SELECT returns.`],
+  [`JOIN`,`Combining rows from two tables using a matching condition.`],
+  [`LEFT JOIN`,`Keeps every row from the left table, filling the right side with NULL when there is no match.`],
+  [`NULL`,`A missing or unknown value. It is not zero and not an empty string, and it is not equal to itself.`],
+  [`Three-valued logic`,`SQL conditions can be true, false or unknown. WHERE keeps only true rows, so a NULL comparison silently drops rows.`],
+  [`CTE`,`Common table expression: a named subquery introduced with WITH.`],
+  [`Window function`,`A calculation over a set of related rows that keeps the original rows, such as RANK or a running total.`],
+  [`Partition`,`The slice of rows a window function sees. PARTITION BY resets the calculation per group.`],
+  [`Frame`,`The subset of a partition used by a window function, specified with ROWS or RANGE BETWEEN.`],
+  [`Upsert`,`Insert a row, or update it if a unique key already exists.`],
+  [`Transaction`,`A group of statements that commit or roll back together.`],
+  [`Isolation level`,`How much concurrent transactions can see of each other's uncommitted work.`],
+  [`Sargable`,`A predicate the database can use with an index, usually because the indexed column is not wrapped in a function.`],
+  [`EXPLAIN`,`The database's query plan: access methods, join order and estimated row counts.`],
+];
+
+/* ===================== ENGINE (do not edit below) ===================== */
+const escAttr = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PH = PLACEHOLDER_STYLE==='guillemet'
+  ? { split:/(‹[^›]+›)/g, match:/^‹([^›]+)›$/, wrap:n=>'‹'+n+'›' }
+  : { split:/(<[A-Za-z][\w.\-/:@#]*>)/g, match:/^<([A-Za-z][\w.\-/:@#]*)>$/, wrap:n=>'<'+n+'>' };
+
+function buildCommandHTML(cmd){
+  return cmd.split(PH.split).map(p=>{
+    const m = p.match(PH.match);
+    if(m){ const n=m[1]; return `<input class="ph" data-ph="${escAttr(n)}" placeholder="${escAttr(n)}" size="${Math.max(n.length,2)}" spellcheck="false" autocomplete="off">`; }
+    return p ? `<span class="lit">${escHtml(p)}</span>` : '';
+  }).join('');
+}
+function readCommand(codeEl){
+  let out='';
+  codeEl.childNodes.forEach(node=>{
+    if(node.nodeType===1 && node.classList.contains('ph')){ const v=node.value.trim(); out += v ? v : PH.wrap(node.dataset.ph); }
+    else { out += node.textContent; }
+  });
+  return out;
+}
+const cmdRow = (cmd,explain)=>`<div class="cmd"><code class="cmd-code">${buildCommandHTML(cmd)}</code><button class="copy" data-explain="${escAttr(explain)}" aria-label="Copy">copy</button></div>`;
+
+const content=document.getElementById('content'), index=document.getElementById('index');
+function addChip(label,target,lead){const a=document.createElement('a');a.href='#'+target;a.textContent=label;a.dataset.target=target;if(lead)a.classList.add('lead');index.appendChild(a);}
+addChip('★ Scenarios','scenarios',true); addChip('★ '+REFERENCE.accTitle.split(' ')[0],'reference',true);
+DATA.forEach(t=>addChip(t.title.split('(')[0].trim(), t.id));
+
+/* glossary */
+document.getElementById('glossList').innerHTML = GLOSSARY.map(([t,d])=>`<div><dt>${escHtml(t)}</dt><dd>${d}</dd></div>`).join('');
+
+/* scenarios */
+const scn=document.createElement('section'); scn.id='scenarios';
+let sH=`<div class="section-head"><h2>Scenarios &amp; Recipes</h2><span class="meta">"how do I…" → exact steps</span></div>`;
+SCENARIOS.forEach((s,i)=>{
+  let body=''; if(s.when) body+=`<p class="scn-when">${s.when}</p>`; let sb=s.q;
+  s.blocks.forEach(b=>{
+    body+=`<div class="scn-block">`; if(b.label) body+=`<div class="block-label">${b.label}</div>`; body+=`<ol class="steps">`;
+    b.steps.forEach(([c,n])=>{ sb+=' '+c+' '+n; body+=`<li class="step"><span class="step-n">•</span><div class="step-main">${cmdRow(c,n)}<div class="step-note">${n}</div></div></li>`; });
+    body+=`</ol>`; if(b.steps.length>1) body+=`<button class="copy-all">Copy these steps</button>`; body+=`</div>`;
+  });
+  sH+=`<div class="scenario searchable" data-search="${escAttr(sb.toLowerCase())}"><button class="scn-head" aria-expanded="false"><span class="scn-icon">${i+1}</span><span class="scn-q">${s.q}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="scn-body"><div class="scn-inner"><div class="scn-pad">${body}</div></div></div></div>`;
+});
+scn.innerHTML=sH; content.appendChild(scn);
+document.querySelectorAll('.scn-block .steps').forEach(ol=>ol.querySelectorAll('.step-n').forEach((n,i)=>n.textContent=i+1));
+
+/* reference */
+const ref=document.createElement('section'); ref.id='reference';
+let rb='';
+REFERENCE.blocks.forEach(b=>{
+  rb+=`<div class="group-label">${b.label}</div>`;
+  if(b.kind==='grid') rb+=`<div class="types">${b.items.map(([t,d])=>`<div class="type"><b>${escHtml(t)}</b><span>${escHtml(d)}</span></div>`).join('')}</div>`;
+  else if(b.kind==='rule') rb+=`<p class="conv-rule">${b.html}</p>`;
+  else if(b.kind==='cmds') rb+=b.items.map(([c,desc,ex])=>`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+ex).toLowerCase())}">${cmdRow(c,ex)}<div class="desc">${desc}</div></div>`).join('');
+});
+ref.innerHTML=`<div class="section-head"><h2>${REFERENCE.sectionTitle}</h2><span class="meta">${REFERENCE.sectionMeta}</span></div><div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">★</span><span class="topic-title">${REFERENCE.accTitle}</span><span class="topic-sub">${REFERENCE.accSub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${rb}</div></div></div></div>`;
+content.appendChild(ref);
+
+/* topics */
+DATA.forEach((topic,i)=>{
+  const sec=document.createElement('section'); sec.id=topic.id; let gh='';
+  topic.groups.forEach(g=>{
+    gh+=`<div class="group"><div class="group-label">${g.label}</div>`;
+    g.items.forEach(([c,desc,ex])=>{ gh+=`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+(ex||'')).toLowerCase())}">${cmdRow(c,ex||desc)}<div class="desc">${desc}</div></div>`; });
+    gh+=`</div>`;
+  });
+  sec.innerHTML=`<div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="topic-title">${topic.title}</span><span class="topic-sub">${topic.sub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${gh}</div></div></div></div>`;
+  content.appendChild(sec);
+});
+
+/* accordion */
+function setOpen(el,open){el.classList.toggle('open',open);const h=el.querySelector('[aria-expanded]');if(h)h.setAttribute('aria-expanded',open);}
+document.querySelectorAll('.topic-head, .scn-head').forEach(h=>h.addEventListener('click',()=>{const t=h.closest('.topic, .scenario');setOpen(t,!t.classList.contains('open'));}));
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,true));
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,false));
+index.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById(a.dataset.target);const acc=s.querySelector('.topic, .scenario');if(acc)setOpen(acc,true);}));
+
+/* glossary toggle */
+const glossary=document.getElementById('glossary'), glossaryBtn=document.getElementById('glossaryBtn');
+glossaryBtn.onclick=()=>{const o=glossary.classList.toggle('open');glossaryBtn.classList.toggle('active',o);};
+
+/* theme toggle — dark by default; in-memory only (browser storage fails inside sandboxed artifacts) */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(mode){document.documentElement.setAttribute('data-theme',mode);themeBtn.textContent=mode==='dark'?'☀ Light':'☾ Dark';}
+themeBtn.onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyTheme('dark');
+
+/* placeholder inputs */
+content.addEventListener('input',e=>{
+  const inp=e.target; if(!inp.classList||!inp.classList.contains('ph')) return;
+  inp.size=Math.max(inp.value.length||inp.placeholder.length,2); inp.classList.toggle('filled',inp.value.trim().length>0);
+  inp.closest('.cmd-code').querySelectorAll('.ph').forEach(o=>{ if(o!==inp&&o.dataset.ph===inp.dataset.ph){o.value=inp.value;o.size=Math.max(o.value.length||o.placeholder.length,2);o.classList.toggle('filled',o.value.trim().length>0);} });
+});
+content.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('ph')) e.stopPropagation(); });
+
+/* toast */
+const toast=document.getElementById('toast'),toastCmd=document.getElementById('toastCmd'),toastBody=document.getElementById('toastBody');let toastTimer;
+function showToast(cmd,ex){toastCmd.textContent=cmd;toastBody.textContent=ex;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),7000);}
+document.getElementById('toastClose').onclick=()=>toast.classList.remove('show');
+
+/* copy */
+content.addEventListener('click',e=>{
+  const btn=e.target.closest('.copy');
+  if(btn){ const code=btn.parentElement.querySelector('.cmd-code'); const text=readCommand(code);
+    navigator.clipboard.writeText(text).then(()=>{btn.textContent='copied';btn.classList.add('done');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('done');},1300);showToast(text,btn.dataset.explain);}); return; }
+  const ca=e.target.closest('.copy-all');
+  if(ca){ const block=ca.closest('.scn-block'); const text=[...block.querySelectorAll('.cmd-code')].map(readCommand).join('\n');
+    navigator.clipboard.writeText(text).then(()=>{ca.textContent='copied all';ca.classList.add('done');setTimeout(()=>{ca.textContent='Copy these steps';ca.classList.remove('done');},1500);showToast(text,'The key steps in order. Fill any blanks, then run or assemble them.');}); }
+});
+
+/* search */
+const search=document.getElementById('search'),noResults=document.getElementById('noResults');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll('.searchable').forEach(el=>{el.style.display=(!q||el.dataset.search.includes(q))?'':'none';});
+  document.querySelectorAll('.group').forEach(g=>{g.style.display=[...g.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')?'':'none';});
+  let any=false;
+  document.querySelectorAll('main section').forEach(sec=>{
+    const vis=[...sec.querySelectorAll('.searchable')].some(e=>e.style.display!=='none'); sec.style.display=vis?'':'none';
+    if(vis){any=true; if(q){ sec.querySelectorAll('.topic').forEach(t=>{ if([...t.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')) setOpen(t,true); }); sec.querySelectorAll('.scenario.searchable').forEach(s=>{ if(s.style.display!=='none') setOpen(s,true); }); }}
+  });
+  noResults.style.display=any?'none':'block';
+});
+
+/* initial state: first scenario + first topic open */
+const firstScn=document.querySelector('#scenarios .scenario'); if(firstScn) setOpen(firstScn,true);
+const firstTopic=document.querySelector('#'+DATA[0].id+' .topic'); if(firstTopic) setOpen(firstTopic,true);
+</script>
+</body>
+</html>

@@ -24,7 +24,7 @@
     {
       "id": "reporting-data",
       "title": "Reporting & Data",
-      "description": "JasperReports/Jaspersoft authoring, Kibana queries and report data."
+      "description": "SQL, JasperReports/Jaspersoft authoring, Kibana queries and report data."
     },
     {
       "id": "languages-syntax",
@@ -281,6 +281,33 @@
         "component",
         "expression",
         "vf"
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL",
+      "file": "sql-cheatsheet.html",
+      "group": "reporting-data",
+      "description": "Queries, joins, aggregation, window functions, indexes, transactions and dialect differences.",
+      "keywords": [
+        "sql",
+        "query",
+        "select",
+        "join",
+        "null",
+        "group by",
+        "window function",
+        "cte",
+        "insert",
+        "update",
+        "delete",
+        "upsert",
+        "transaction",
+        "index",
+        "explain",
+        "postgresql",
+        "mysql",
+        "sql server"
       ]
     },
     {
