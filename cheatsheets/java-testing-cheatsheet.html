@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUnit 5 &amp; Mockito — Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- EDIT THEME ① : swap these two display/body fonts for a distinct look -->
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* EDIT THEME ② : two palettes. DARK is the default (page loads dark) and the
+     toggle in the toolbar switches to LIGHT. In each theme, the only thing you
+     usually change per-sheet is --accent (and --accent-soft). Keep code surfaces
+     dark in BOTH themes — it reads well and keeps the two looking related. */
+
+  /* ---- DARK (default) ---- */
+  :root,[data-theme="dark"]{
+    --bg:#0d120c;
+    --paper:#151d13;
+    --ink:#eef6e7;
+    --ink-soft:#a4b59a;
+    --line:#232f20;
+    --line-strong:#35462f;
+    --accent:#a3e635;
+    --accent-soft:#bef264;
+    --green:#6ee7b7;
+    --code-bg:#070b06;
+    --code-ink:#edf5e6;
+    --code-dim:#84957a;
+    --code-ph:#fcd34d;
+    --code-green:#6ee7b7;
+    --on-accent:#101807;
+    --radius:10px;
+    --dot:.7px;
+    --font-display:'Schibsted Grotesk',Georgia,serif;
+    --font-body:'Source Sans 3',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  /* ---- LIGHT (toggle target) ---- */
+  [data-theme="light"]{
+    --bg:#f4f8ee;
+    --paper:#ffffff;
+    --ink:#172114;
+    --ink-soft:#56654d;
+    --line:#dee8d4;
+    --line-strong:#c8d9ba;
+    --accent:#4d7c0f;
+    --accent-soft:#65a30d;
+    --green:#15803d;
+    --code-bg:#10150d;
+    --code-ink:#edf5e6;
+    --code-dim:#84957a;
+    --code-ph:#fcd34d;
+    --code-green:#6ee7b7;
+    --on-accent:#ffffff;
+    --dot:.6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;transition:background-color .3s ease}
+  body,.topic,.scenario,.panel-pad,.btn,.search input,.toast,.cmd,.type{transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) var(--dot),transparent var(--dot));background-size:22px 22px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  header{padding:64px 0 26px}
+  .kicker{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2.5rem,8vw,4.2rem);line-height:.98;letter-spacing:-.025em;margin-bottom:16px}
+  h1 .mark{color:var(--accent);font-family:var(--font-mono);font-size:.62em;font-weight:600}
+  .lede{font-size:1.05rem;color:var(--ink-soft);max-width:54ch}
+  .lede code{font-family:var(--font-mono);font-size:.85em;color:var(--accent)}
+  .hint{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);margin-top:14px;border-left:2px solid var(--accent);padding-left:10px}
+  .controls{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:18px 0 14px;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font-family:var(--font-mono);font-size:.9rem;padding:12px 14px 12px 40px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45}
+  .btn{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;padding:11px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink-soft);cursor:pointer;transition:all .18s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+  .panel.open{grid-template-rows:1fr;margin-bottom:26px}
+  .panel-inner{overflow:hidden}
+  .panel-pad{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);padding:20px 22px;margin-top:2px}
+  .panel-pad h3{font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:3px}
+  .panel-pad .sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);margin-bottom:16px}
+  .gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px 24px}
+  .gloss dt{font-family:var(--font-mono);font-size:.82rem;color:var(--accent);margin-bottom:3px}
+  .gloss dd{font-size:.9rem;color:var(--ink-soft);line-height:1.5}
+  .index{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+  .index a{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:99px;transition:all .15s}
+  .index a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .index a.lead{border-color:var(--accent);color:var(--accent)}
+  .index a.lead:hover{background:var(--accent);color:var(--on-accent)}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--font-display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em}
+  .section-head .meta{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim)}
+  section{margin-bottom:14px;scroll-margin-top:90px}
+  .topic{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+  .topic-head{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .topic-head:hover .topic-title{color:var(--accent)}
+  .num{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);border:1px solid var(--line-strong);border-radius:6px;padding:3px 7px;flex-shrink:0}
+  .topic-title{font-family:var(--font-display);font-size:1.3rem;font-weight:600;letter-spacing:-.01em;transition:color .2s;flex:1}
+  .topic-sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);font-weight:400}
+  .chev{flex-shrink:0;transition:transform .3s ease;color:var(--ink-soft)}
+  .topic.open .chev,.scenario.open .chev{transform:rotate(90deg)}
+  .topic-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .topic.open .topic-body{grid-template-rows:1fr}
+  .topic-body-inner{overflow:hidden}
+  .topic-pad{padding:0 20px 22px;border-top:1px solid var(--line)}
+  .group-label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft);margin:22px 0 10px}
+  .scenario{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden;margin-bottom:10px}
+  .scn-head{display:flex;align-items:center;gap:13px;width:100%;padding:16px 18px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .scn-head:hover .scn-q{color:var(--accent)}
+  .scn-icon{flex-shrink:0;width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+  .scn-q{flex:1;font-family:var(--font-display);font-size:1.05rem;font-weight:600;letter-spacing:-.01em;transition:color .2s}
+  .scn-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .scenario.open .scn-body{grid-template-rows:1fr}
+  .scn-inner{overflow:hidden}
+  .scn-pad{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .scn-when{font-size:.92rem;color:var(--ink-soft);margin:14px 0 2px;font-style:italic}
+  .scn-block{margin-top:14px}
+  .block-label{font-family:var(--font-mono);font-size:.71rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:10px}
+  .steps{list-style:none}
+  .step{display:flex;gap:11px;margin-bottom:11px}
+  .step-n{flex-shrink:0;width:22px;height:22px;margin-top:7px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-family:var(--font-mono);font-size:.68rem;color:var(--accent)}
+  .step-main{flex:1;min-width:0}
+  .step-note{font-size:.88rem;color:var(--ink-soft);margin:3px 0 0 2px}
+  .copy-all{margin-top:4px;font-family:var(--font-mono);font-size:.73rem;padding:9px 14px;border:1px dashed var(--line-strong);border-radius:8px;background:none;color:var(--ink-soft);cursor:pointer;transition:all .15s}
+  .copy-all:hover{border-color:var(--accent);color:var(--accent)}
+  .copy-all.done{color:var(--green);border-color:var(--green)}
+  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin:6px 0 18px}
+  .type{display:flex;gap:9px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
+  .type b{font-family:var(--font-mono);color:var(--code-ph);font-size:.78rem;flex-shrink:0;white-space:nowrap}
+  .type span{font-size:.84rem;color:var(--code-dim)}
+  .conv-rule{font-size:.92rem;color:var(--ink-soft);margin-bottom:8px}
+  .conv-rule code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .cmd{display:flex;align-items:stretch;gap:0;margin-bottom:8px;border-radius:8px;overflow:hidden;border:1px solid #232a33;background:var(--code-bg)}
+  .cmd-code{flex:1;font-family:var(--font-mono);font-size:.84rem;color:var(--code-ink);padding:9px 14px;overflow-x:auto;white-space:pre;line-height:1.7;display:flex;align-items:center;flex-wrap:wrap}
+  .cmd-code .lit{white-space:pre}
+  .ph{font-family:var(--font-mono);font-size:.84rem;background:color-mix(in srgb,var(--code-ph) 15%,transparent);color:var(--code-ph);border:none;border-bottom:1px dashed var(--code-ph);padding:1px 2px;margin:0 1px;outline:none;border-radius:3px 3px 0 0;transition:background .15s;min-width:1ch}
+  .ph::placeholder{color:var(--code-ph);opacity:.55;font-style:italic}
+  .ph:focus{background:color-mix(in srgb,var(--code-ph) 28%,transparent)}
+  .ph.filled{color:var(--code-green);border-bottom-color:var(--code-green);background:color-mix(in srgb,var(--code-green) 16%,transparent)}
+  .copy{flex-shrink:0;border:none;border-left:1px solid #232a33;background:#161b22;color:var(--code-dim);font-family:var(--font-mono);font-size:.7rem;padding:0 15px;cursor:pointer;transition:all .15s;letter-spacing:.05em;align-self:stretch}
+  .copy:hover{background:#1c232c;color:var(--code-ink)}
+  .copy.done{color:var(--code-green)}
+  .desc{font-size:.92rem;color:var(--ink-soft);margin:1px 0 13px 2px}
+  .desc code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .no-results{display:none;text-align:center;padding:50px 0;color:var(--ink-soft);font-family:var(--font-mono);font-size:.9rem}
+  footer{padding:40px 0 70px;margin-top:30px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:.74rem;color:var(--code-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);width:min(560px,calc(100% - 36px));z-index:60;background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px -12px rgba(20,20,30,.35);padding:18px 20px 19px;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .35s}
+  .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .toast-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .toast-badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-accent);background:var(--green);padding:3px 8px;border-radius:99px}
+  .toast-title{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);flex:1}
+  .toast-close{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:1.2rem;line-height:1;padding:2px 4px;border-radius:6px}
+  .toast-close:hover{color:var(--accent);background:var(--line)}
+  .toast-cmd{font-family:var(--font-mono);font-size:.82rem;color:var(--code-ink);background:var(--code-bg);border-radius:8px;padding:9px 12px;margin-bottom:12px;overflow-x:auto;white-space:pre;max-height:150px}
+  .toast-body{font-size:1rem;color:var(--ink);line-height:1.6}
+  .toast-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 0 14px;width:100%}
+  .toast.show .toast-progress{animation:drain 7s linear forwards}
+  @keyframes drain{from{width:100%}to{width:0%}}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+  @media(max-width:540px){header{padding:42px 0 22px}.topic-sub{display:none}.cmd-code{font-size:.79rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header>
+    <div class="kicker">Java · JUnit 5 &amp; Mockito · test slices</div>
+    <h1><span class="mark">✓</span> junit 5 + mockito</h1>
+    <p class="lede">A good test is a small, deterministic experiment: arrange the world, act once, assert the observable result. This sheet covers Jupiter, parameterized tests, Mockito stubs, argument capture, and Spring test slices.</p>
+    <p class="hint">⌨ Gold blanks like ‹service› are editable — guillemets keep Java generics like List‹Order› intact. ⊕ Copying explains the idiom. ☀/☾ toggles light &amp; dark.</p>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search…  e.g. @Test, Mockito" autocomplete="off">
+    </label>
+    <button class="btn" id="themeBtn" aria-label="Toggle light and dark mode">☀ Light</button>
+    <button class="btn" id="glossaryBtn">Glossary</button>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+  </div>
+
+  <div class="panel glossary" id="glossary">
+    <div class="panel-inner"><div class="panel-pad">
+      <h3>Testing glossary</h3>
+      <div class="sub">the test-double words, in plain language</div>
+      <dl class="gloss gloss-grid" id="glossList"></dl>
+    </div></div>
+  </div>
+
+  <nav class="index" id="index"></nav>
+  <main id="content"></main>
+  <div class="no-results" id="noResults">Nothing matches that search.</div>
+
+  <footer>
+    <span>Arrange, act, assert. Empty blanks copy as ‹placeholder›.</span>
+    <span><a href="#top">↑ back to top</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-top"><span class="toast-badge">copied</span><span class="toast-title">what this does</span><button class="toast-close" id="toastClose" aria-label="Dismiss">×</button></div>
+  <div class="toast-cmd" id="toastCmd"></div>
+  <div class="toast-body" id="toastBody"></div>
+  <div class="toast-progress"></div>
+</div>
+
+<script>
+/* =================================================================
+   EDIT CONTENT ② : PLACEHOLDER STYLE
+   'angle'     →  <name>   (use for CLI / shells / most languages)
+   'guillemet' →  ‹name›   (use when the language uses literal < >,
+                            e.g. HTML/XML markup, regex, Apex generics)
+   ================================================================= */
+const PLACEHOLDER_STYLE = 'guillemet';
+
+/* ===================== SCENARIOS ===================== */
+const SCENARIOS = [
+  {
+    q:`Write a focused unit test`,
+    when:`A test is a tiny experiment: arrange the world, act once, assert the observable result. Keep the setup as small as the behavior allows.`,
+    blocks:[ { label:`Arrange, act, assert`, steps:[
+      [`@Test void <name>() { assertEquals(<expected>, <service>.<call>(<input>)); }`,`One test method with a clear name. The method is package-private and returns void. JUnit creates a fresh test instance per test by default, so instance fields do not leak.`],
+      [`assertAll(() -> assertEquals(<expected>, <actual>), () -> assertNotNull(<value>));`,`Check several facts without stopping at the first failure. Each lambda is a separate assertion; JUnit reports every failure together.`],
+    ]}]
+  },
+  {
+    q:`Test many inputs without copy-paste`,
+    when:`The logic is the same, only the data changes. A parameterized test reports each row as its own invocation.`,
+    blocks:[
+      { label:`One argument`, steps:[
+        [`@ParameterizedTest`,`Marks a method that runs once per argument set. It replaces a for-loop of assertions and gives each case a readable display name.`],
+        [`@ValueSource(ints = {<a>, <b>, <c>})`,`A simple inline source. Use ints, longs, doubles, strings, booleans or classes.`],
+        [`void <name>(int <value>) { assertTrue(<value> > 0); }`,`The method parameter lines up with the single source value. A failed case is reported with that value.`],
+      ]},
+      { label:`Several arguments`, steps:[
+        [`@ParameterizedTest`,`The same marker is used for a multi-column source.`],
+        [`@CsvSource({"1, 2, 3", "2, 3, 5"})`,`Each string is one invocation; commas separate the arguments. Use quotes around fields that contain commas.`],
+        [`void <name>(int <left>, int <right>, int <expected>) { assertEquals(<expected>, <left> + <right>); }`,`The method parameters line up with the CSV columns. A failed row is reported with all of its argument values, so you can see which case broke.`],
+      ]},
+    ]
+  },
+  {
+    q:`Mock a dependency and verify the call`,
+    when:`The class under test depends on a slow or external collaborator. Replace that collaborator with a mock, then assert the interaction that matters.`,
+    blocks:[ { label:`Set up, stub, act, verify`, steps:[
+      [`@ExtendWith(MockitoExtension.class)`,`Enable Mockito annotations for this test class. The extension creates @Mock fields, injects them, and validates that stubs are actually used.`],
+      [`@Mock <Repository> <repository>;`,`Create a test double with no real behavior. Unstubbed methods return defaults: null, 0, false or an empty Optional.`],
+      [`@InjectMocks <Service> <service>;`,`Ask Mockito to supply the mocks to the subject. Constructor injection is preferred; Mockito uses the biggest constructor it can satisfy.`],
+      [`when(<repository>.find(<id>)).thenReturn(Optional.of(<value>));`,`Stub the one call the test needs. Keep the stub close to the test so an unused stub fails loudly instead of lingering in shared setup.`],
+      [`assertEquals(<expected>, <service>.get(<id>));`,`Act once and assert the observable result. This is the behavior the caller cares about; the mock is only a means to isolate it.`],
+      [`verify(<repository>).find(<id>);`,`Verify the collaboration exactly once. Do not verify every internal call; prove the contract, not the implementation.`],
+    ]}]
+  },
+  {
+    q:`Assert an exception and its message`,
+    when:`The unhappy path is part of the contract. Assert the exception type and the detail a caller would act on.`,
+    blocks:[ { label:`Type, message, cause`, steps:[
+      [`var <ex> = assertThrows(<Exception>.class, () -> <service>.<call>(<badInput>));`,`assertThrows fails if the lambda returns normally or throws the wrong type. It returns the exception so you can inspect it.`],
+      [`assertTrue(<ex>.getMessage().contains(<text>));`,`Assert the message contains a stable fragment, not the entire log line. If the cause matters, assert on ex.getCause() too.`],
+    ]}]
+  },
+  {
+    q:`Test a Spring MVC controller in a slice`,
+    when:`You want the web layer and JSON mapping without starting the whole application. Mock the service and exercise the HTTP contract.`,
+    blocks:[ { label:`Controller slice with MockMvc`, steps:[
+      [`@WebMvcTest(<Controller>.class)`,`Loads MVC infrastructure and only the named controller. It is much faster than @SpringBootTest and catches routing, serialization and validation issues.`],
+      [`@Autowired MockMvc <mvc>;`,`MockMvc calls the controller without a real server. It asserts status, headers and body against the same Spring MVC pipeline used in production.`],
+      [`@MockitoBean <Service> <service>;`,`Spring Boot 3.4+ replaces the deprecated @MockBean with @MockitoBean. On older Boot versions use @MockBean; the idea is the same.`],
+      [`when(<service>.find(<id>)).thenReturn(<value>);`,`Stub the collaborator before performing the request. If the controller has many dependencies, this slice is telling you the controller may be doing too much.`],
+      [`mockMvc.perform(get("/orders/42")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PAID"));`,`Exercise one endpoint and assert the contract: HTTP status, then the JSON field. Use post/put with content(...) for request bodies.`],
+    ]}]
+  },
+  {
+    q:`Capture an argument passed to a mock`,
+    when:`The return value is not enough; you need to prove what the service actually sent to the collaborator.`,
+    blocks:[ { label:`Capture, then inspect`, steps:[
+      [`@Captor ArgumentCaptor<‹Order›> <captor>;`,`Declare a captor field beside the mocks. The generic type keeps the captured value type-safe at compile time.`],
+      [`verify(<repository>).save(<captor>.capture());`,`capture() both verifies that save was called and records its argument. The method must be called exactly once for getValue() to be meaningful.`],
+      [`assertEquals(<expected>, <captor>.getValue());`,`Inspect the captured object after verification. Use getAllValues() when the method may be called several times.`],
+      [`verify(<repository>, times(2)).save(any());`,`Check call counts when repetition is part of the contract. never() is the useful negative form: it proves an interaction did not happen.`],
+    ]}]
+  },
+];
+
+/* ===================== REFERENCE ===================== */
+const REFERENCE = {
+  sectionTitle:`The Test Loop`,
+  sectionMeta:`lifecycle · assertions · doubles`,
+  accTitle:`Test model`,
+  accSub:`arrange · act · assert`,
+  blocks:[
+    { label:`Anatomy of a test`, kind:'grid', items:[
+      [`@Test`,`the method is a test case`],
+      [`@BeforeEach`,`fresh fixture before every test`],
+      [`@AfterEach`,`cleanup after every test`],
+      [`@ParameterizedTest`,`run once per argument set`],
+      [`@Nested`,`group related cases in reports`],
+      [`@Tag`,`include or exclude a category`],
+      [`@Disabled`,`skip with a visible reason`],
+      [`@DisplayName`,`human-readable test name`],
+    ]},
+    { label:`The orienting rule`, kind:'rule', html:`One behavior per test. Arrange the smallest world that can prove it, act once, and assert an observable outcome. If a test needs five mocks for one assertion, the production design is usually telling you something.` },
+    { label:`Mockito vocabulary`, kind:'grid', items:[
+      [`mock`,`a double with no real behavior`],
+      [`spy`,`a real object with selective overrides`],
+      [`@InjectMocks`,`supply mocks to the subject`],
+      [`stub`,`when(...).thenReturn(...)`],
+      [`verify`,`assert an interaction happened`],
+      [`captor`,`inspect an argument passed to a mock`],
+      [`matcher`,`any(), eq(), argThat(...)`],
+      [`strict stubbing`,`unused stubs fail the test`],
+    ]},
+    { label:`Skeleton`, kind:'cmds', items:[
+      [`@ExtendWith(MockitoExtension.class)`,`Turn on Mockito annotations.`,`The JUnit 5 extension creates mocks, injects them, and checks for unused stubs. Without it, @Mock fields stay null.`],
+      [`when(<repository>.<call>(<arg>)).thenReturn(<value>);`,`Stub one call.`,`Use exact values when possible. If you use a matcher for one argument, every argument in that call must be a matcher.`],
+      [`verify(<repository>).<call>(<arg>);`,`Verify exactly one call.`,`Verification should prove a contract, not every internal step. Use times(n), never(), atLeastOnce() or InOrder when the count or order is the contract.`],
+      [`assertThrows(<Exception>.class, () -> <service>.<call>(<badInput>));`,`Assert the unhappy path.`,`The lambda isolates the call so the assertion can inspect the exact exception type and message.`],
+    ]},
+  ]
+};
+
+/* ===================== DATA ===================== */
+const DATA = [
+  { id:"basics", title:"Test Basics", sub:"annotations · naming · AAA", groups:[
+    { label:"The minimum", items:[
+      [`@Test`,`Mark a test method.`,`JUnit discovers non-private, non-static methods annotated with @Test. The method returns void; the class is usually package-private.`],
+      [`@Test void <name>() { assertEquals(<expected>, <actual>); }`,`A minimal test.`,`Keep one behavior per method. A descriptive method name plus assertEquals tells the next reader what broke without opening the report.`],
+      [`var <result> = <service>.<call>(<input>);`,`Act exactly once.`,`The act step should be one call that represents the behavior. If you need several unrelated calls, split the test or test a higher-level behavior.`],
+      [`assertEquals(<expected>, <result>);`,`Assert the observable result.`,`Expected comes first: JUnit's failure message reads “expected X but was Y”. Assert return values or visible state, not private internals.`],
+    ]},
+    { label:"Readable tests", items:[
+      [`@DisplayName("rejects expired coupons")`,`Name the behavior, not the method.`,`Display names appear in IDE and CI reports. Write the scenario and outcome, such as “returns 409 when the email already exists”.`],
+      [`class <Name>Test { }`,`Follow the build's discovery pattern.`,`Maven Surefire and Gradle find classes named *Test, Test* and *Tests by default. Keep the class in the same package as the code under test when practical.`],
+      [`// Arrange — build the smallest valid world`,`Use comments only when they add signal.`,`The AAA rhythm is usually obvious from blank lines and names. Comments that repeat the code become stale; comments that explain a non-obvious fixture do not.`],
+    ]},
+  ]},
+  { id:"lifecycle", title:"Lifecycle & Fixtures", sub:"before · after · instance", groups:[
+    { label:"Per test", items:[
+      [`@BeforeEach void setUp() { <fixture> = new <Type>(); }`,`Fresh fixture before every test.`,`Runs before each test method, including each invocation of a parameterized test. Use it for mutable state that must not leak between tests.`],
+      [`@AfterEach void tearDown() { <resource>.close(); }`,`Clean up after every test.`,`Runs even when a test fails, unless the JVM dies. Prefer try-with-resources inside the test when the resource's lifetime is obvious.`],
+      [`@BeforeAll static void init() { <cache> = <load>(); }`,`Expensive setup once per class.`,`Must be static unless the class uses @TestInstance(PER_CLASS). Use only for immutable or read-only shared setup; mutable shared state creates order dependence.`],
+      [`@AfterAll static void cleanup() { <cache>.close(); }`,`Tear down once per class.`,`The mirror of @BeforeAll. It runs after the last test in the class, not after each test.`],
+    ]},
+    { label:"Control the instance", items:[
+      [`@TestInstance(TestInstance.Lifecycle.PER_CLASS)`,`Reuse one test instance.`,`Allows non-static @BeforeAll and instance fields shared across tests. Be careful: shared mutable fields make tests order-dependent and harder to run in parallel.`],
+      [`@Disabled("waiting for the payment sandbox")`,`Skip with a reason.`,`A disabled test is visible in reports and should carry a reason. Delete dead tests instead of disabling them forever.`],
+      [`@TestMethodOrder(MethodOrderer.OrderAnnotation.class)`,`Ordered tests are a smell.`,`Even when order is legitimate, tests should not depend on each other's state. Prefer one scenario per test and explicit setup.`],
+    ]},
+  ]},
+  { id:"assertions", title:"Assertions", sub:"values · exceptions · timeouts", groups:[
+    { label:"Values", items:[
+      [`assertEquals(<expected>, <actual>);`,`Equality with expected first.`,`JUnit compares with equals and reports expected versus actual. For arrays use assertArrayEquals; for doubles pass a delta.`],
+      [`assertEquals(<expected>, <actual>, <delta>);`,`Compare floating-point values.`,`Never compare doubles exactly. Choose a tolerance that matches the domain, not a number that just makes the test pass.`],
+      [`assertAll(() -> assertEquals(<a>, <b>), () -> assertTrue(<condition>));`,`Report every failure.`,`A normal assertion stops at the first failure. assertAll runs every lambda and reports all failures, which is useful for validating a whole response object.`],
+      [`assertInstanceOf(<Type>.class, <value>);`,`Assert and cast a type.`,`JUnit 5.8+ returns the cast value, so you can chain. Prefer it to assertTrue(value instanceof Type) because the failure message is clearer.`],
+    ]},
+    { label:"Exceptions and limits", items:[
+      [`assertThrows(<Exception>.class, () -> <service>.<call>(<badInput>));`,`Assert the exact exception type.`,`assertThrows returns the exception for further checks. Avoid try/catch plus fail() in the happy path; it is easy to let the wrong exception escape.`],
+      [`assertDoesNotThrow(() -> <service>.<call>(<input>));`,`Assert that a call succeeds.`,`Useful for a simple smoke assertion, but prefer asserting the returned value when the call has one.`],
+      [`assertTimeoutPreemptively(Duration.ofSeconds(<n>), () -> <service>.<call>());`,`Fail on a timeout.`,`The preemptive variant runs the code in another thread and interrupts it; plain assertTimeout lets it finish. Timeouts are a safety net, not a fix for slow tests.`],
+      [`assertTrue(<ex>.getMessage().contains(<text>));`,`Assert a stable message fragment.`,`Do not assert the entire message unless it is a public contract. Exact wording changes often; the actionable detail should remain.`],
+    ]},
+  ]},
+  { id:"params", title:"Parameterized Tests", sub:"value · csv · method source", groups:[
+    { label:"Inline sources", items:[
+      [`@ParameterizedTest`,`Run once per argument set.`,`Parameterized tests replace assertion loops and report each case separately. The method needs at least one argument source.`],
+      [`@ValueSource(ints = {<a>, <b>, <c>})`,`One argument from literals.`,`Supports primitives, strings, booleans and classes. Good for boundary values; use @CsvSource when a case needs several columns.`],
+      [`@CsvSource({"1, 2, 3", "2, 3, 5"})`,`Inline table of cases.`,`Each string is one invocation and commas separate arguments. Quote fields that contain commas; keep the method parameters in the same order.`],
+      [`@EnumSource(<Enum>.class)`,`Every enum constant.`,`Use names or mode to include or exclude constants. Good for status machines, code mappings and every-branch checks.`],
+    ]},
+    { label:"Supplied sources", items:[
+      [`@MethodSource("provideCases")`,`Cases from a factory method.`,`The named static method returns a Stream, Iterable or array of Arguments. Prefer this for complex objects; the method name is a string, so refactors do not update it.`],
+      [`@NullAndEmptySource`,`Null and empty input.`,`Combine it with @ValueSource(strings = {" ", "  "}) to cover blank strings too. It does not generate whitespace by itself.`],
+      [`@ParameterizedTest @CsvSource({"a, true", "b, false"}) void <name>(String <input>, boolean <expected>) { ... }`,`Several typed parameters.`,`JUnit converts each CSV field to the parameter type. A conversion failure is reported before the test body runs.`],
+    ]},
+  ]},
+  { id:"organize", title:"Nested, Tags & Conditions", sub:"structure · filters · assumptions", groups:[
+    { label:"Structure", items:[
+      [`@Nested class <WhenInvalid> { }`,`Group related cases.`,`Nested classes create a hierarchy in reports and get their own lifecycle. Use them for states such as “when the account is locked”.`],
+      [`@Tag("slow")`,`Tag a category.`,`Tags let the build include or exclude groups without moving packages. Use them for slow, integration or database tests.`],
+      [`@DisplayName("creates an order and returns 201")`,`Describe behavior.`,`Reports and IDEs show the display name. Keep it stable enough for CI dashboards and specific enough to diagnose a failure.`],
+    ]},
+    { label:"Conditions", items:[
+      [`@EnabledOnOs(OS.LINUX)`,`Run only on an OS.`,`JUnit has @EnabledOnOs, @EnabledOnJre, @EnabledIfEnvironmentVariable and @EnabledIfSystemProperty. Conditions are evaluated before the test body.`],
+      [`@DisabledIfSystemProperty(named = "os.arch", matches = "aarch64")`,`Disable on a matching property.`,`Use conditions for environment constraints, not to hide a real failure. The reason should be visible in the annotation.`],
+      [`assumeTrue(<condition>);`,`Abort instead of fail.`,`Assumptions mark a test skipped when its prerequisites are absent. They are appropriate for optional infrastructure; they are not a substitute for fixing a flaky assertion.`],
+    ]},
+  ]},
+  { id:"mockito", title:"Mockito Setup", sub:"mock · inject · spy", groups:[
+    { label:"Create doubles", items:[
+      [`@ExtendWith(MockitoExtension.class)`,`Enable Mockito annotations.`,`The extension opens mocks, injects them, and validates stubbing. Without it, @Mock fields stay null and @Captor fields are not initialized.`],
+      [`@Mock <Repository> <repository>;`,`Create a mock.`,`A mock has no real behavior; unstubbed calls return null, 0, false or an empty Optional. Stub only what the test needs.`],
+      [`@InjectMocks <Service> <service>;`,`Supply mocks to the subject.`,`Constructor injection is preferred. Mockito picks the biggest constructor it can satisfy; field injection works but hides the dependency list.`],
+    ]},
+    { label:"Partial and manual", items:[
+      [`@Spy <Service> <service> = new <Service>();`,`Spy on a real object.`,`A spy calls real methods unless they are stubbed. Partial mocks are easy to overuse; if a class needs many, consider extracting the collaborator.`],
+      [`@Captor ArgumentCaptor<‹Order›> <captor>;`,`Declare an argument captor.`,`Captors inspect arguments passed to a mock. The generic type keeps the captured value type-safe.`],
+      [`MockitoAnnotations.openMocks(this);`,`Initialize mocks manually.`,`Use it when you cannot use the extension, for example in a shared base class. Close the returned AutoCloseable to release the mocks.`],
+    ]},
+  ]},
+  { id:"stubbing", title:"Stubbing", sub:"return · throw · match", groups:[
+    { label:"Basic stubs", items:[
+      [`when(<repository>.find(<id>)).thenReturn(Optional.of(<value>));`,`Stub a return value.`,`Arguments match by equals unless you use matchers. If the stub is never called, Mockito's strict stubbing fails the test, which catches dead setup.`],
+      [`when(<repository>.find(<id>)).thenThrow(new <Exception>());`,`Stub an exception.`,`The stubbed method must declare the checked exception. Use this to test retry, fallback and error-mapping paths.`],
+      [`when(<repository>.find(<id>)).thenReturn(<first>).thenReturn(<second>);`,`Consecutive returns.`,`The first call gets the first value; later calls get the last. Use thenAnswer when the value depends on the argument or call count.`],
+      [`when(<repository>.find(<id>)).thenAnswer(invocation -> <value>);`,`Compute the answer.`,`An Answer sees the invocation and can build a response from the arguments. Prefer it to complex stubbing chains.`],
+    ]},
+    { label:"Matchers and spies", items:[
+      [`when(<repository>.find(argThat(<predicate>))).thenReturn(<value>);`,`Custom argument matcher.`,`argThat keeps a stub readable for complex conditions. If one argument uses a matcher, every argument in that call must use one.`],
+      [`doReturn(<value>).when(<spy>).<method>();`,`Stub a spy safely.`,`when(spy.method()) calls the real method while setting up the stub. doReturn avoids that side effect; the same form works for void methods.`],
+      [`lenient().when(<repository>.<call>()).thenReturn(<value>);`,`Relax one stub.`,`Use it for shared setup that not every test uses. Class-level leniency hides dead stubs; prefer moving setup into the test that needs it.`],
+    ]},
+  ]},
+  { id:"verify", title:"Verification & Captors", sub:"counts · order · arguments", groups:[
+    { label:"Verify interactions", items:[
+      [`verify(<repository>).save(<value>);`,`Verify exactly one call.`,`Verification proves a collaboration, not internal wiring. Assert the observable result first, then verify the side effect that matters.`],
+      [`verify(<repository>, times(<n>)).save(any());`,`Verify a call count.`,`Also use never(), atLeastOnce() and atMost(n). A count assertion is meaningful when duplicate processing is a real risk.`],
+      [`verifyNoInteractions(<repository>);`,`Prove a collaborator was untouched.`,`Stronger than verify(repo, never()).method(): it fails if any method was called. Useful for “must not charge the card” guarantees.`],
+      [`verifyNoMoreInteractions(<repository>);`,`Reject unexpected calls.`,`Run it after explicit verifies. It is strict and can couple the test to implementation details; use it selectively.`],
+    ]},
+    { label:"Order and arguments", items:[
+      [`InOrder <order> = inOrder(<first>, <second>);`,`Verify relative order.`,`Order verification is valuable for protocols such as authorize-then-capture. It does not assert that no other calls happened unless you add verifyNoMoreInteractions.`],
+      [`verify(<repository>).save(<captor>.capture());`,`Capture the argument.`,`capture() verifies the call and records its argument. Call getValue() after verification; for multiple calls use getAllValues().`],
+      [`assertEquals(<expected>, <captor>.getValue());`,`Inspect what the mock received.`,`Assert the fields that form the contract, not every field. Capturing is often better than matching a huge equals() object.`],
+    ]},
+  ]},
+  { id:"spring", title:"Spring Test Slices", sub:"mvc · jpa · context", groups:[
+    { label:"Web layer", items:[
+      [`@WebMvcTest(<Controller>.class)`,`Controller slice.`,`Loads Spring MVC and the named controller without the full application. Fast, focused, and good at catching routing, JSON and validation mistakes.`],
+      [`@Autowired MockMvc <mvc>;`,`Call the MVC pipeline.`,`MockMvc exercises the controller without a real server. Use it to assert status, headers, content type and JSON paths.`],
+      [`@MockitoBean <Service> <service>;`,`Replace a bean (Boot 3.4+).`,`@MockitoBean replaces the deprecated @MockBean in Spring Boot 3.4 and Framework 6.2. On older versions use @MockBean.`],
+      [`mockMvc.perform(get("/orders/42")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PAID"));`,`Assert the HTTP contract.`,`Assert the status first, then stable JSON fields. Use post/put with content(...) and contentType(...) for request bodies.`],
+    ]},
+    { label:"Data and full context", items:[
+      [`@DataJpaTest`,`Repository slice.`,`Configures an embedded database by default, scans JPA repositories, and rolls back each test. Use @AutoConfigureTestDatabase(replace = NONE) when a real database is required.`],
+      [`@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)`,`Full application context.`,`Starts the app on a random port. Slower but catches wiring and configuration issues that slices cannot. Keep the number of these tests small.`],
+      [`@ActiveProfiles("test")`,`Select a test profile.`,`Loads application-test.properties or YAML. Keep test secrets out of the repository and make the profile self-contained.`],
+    ]},
+  ]},
+  { id:"quality", title:"Test Quality & Pitfalls", sub:"determinism · isolation · signals", groups:[
+    { label:"Make it deterministic", items:[
+      [`@TempDir Path <dir>;`,`Use a temporary directory.`,`JUnit creates and deletes it around the test. Use it for file I/O instead of assuming /tmp exists or is writable.`],
+      [`Clock <clock> = Clock.fixed(<instant>, <zone>);`,`Freeze time by injection.`,`Do not assert against Instant.now() directly. Inject a Clock or a time provider and hand the test a fixed value.`],
+      [`@Timeout(<seconds>)`,`Fail instead of hanging.`,`A timeout catches deadlocks and accidental network waits. It does not make a slow, nondeterministic test reliable; fix the cause.`],
+      [`@RepeatedTest(<n>)`,`Repeat a test.`,`Useful for exposing order or randomness bugs, not for hiding flakiness. A flaky test is a bug in the test or the code under test.`],
+    ]},
+    { label:"Keep the signal", items:[
+      [`@MockitoSettings(strictness = Strictness.LENIENT)`,`Relax all stubs.`,`Class-level leniency hides unused stubs and stale setup. Prefer a single lenient() stub, or move shared setup into the test that needs it.`],
+      [`assertDoesNotThrow(() -> <service>.<call>());`,`Do not assert nothing.`,`A test that only proves “no exception” misses the actual result. Assert the returned value or the state change; keep this for explicit smoke checks.`],
+      [`verify(<repository>, never()).delete(any());`,`Protect a negative guarantee.`,`Negative verification is valuable when an action must not happen, such as deleting a record on a validation failure. Do not use it to pin every incidental call.`],
+    ]},
+  ]},
+];
+
+/* ===================== GLOSSARY ===================== */
+const GLOSSARY = [
+  [`JUnit Jupiter`,`The JUnit 5 programming model: @Test, lifecycle annotations, parameterized tests and the assertion API.`],
+  [`Test fixture`,`The known state a test starts from: objects, database rows, mocks and files.`],
+  [`Assertion`,`A check that fails the test when the actual value does not match the expected one.`],
+  [`Parameterized test`,`A test method that runs once for each set of arguments from a source.`],
+  [`Test double`,`A stand-in for a real collaborator. Mocks, stubs, spies and fakes are all test doubles.`],
+  [`Mock`,`A test double with no real behavior, typically configured with stubs and checked with verify.`],
+  [`Stub`,`A canned response for a specific call, such as when(repo.find(1)).thenReturn(order).`],
+  [`Spy`,`A real object that can have selected methods stubbed while the rest run normally.`],
+  [`Argument matcher`,`A rule such as any(), eq(value) or argThat(predicate) that matches call arguments during stubbing or verification.`],
+  [`Argument captor`,`A Mockito object that records an argument passed to a mock so the test can inspect it.`],
+  [`Verification`,`Checking that an interaction happened with the expected arguments and count.`],
+  [`Strict stubbing`,`Mockito's default that fails a test when a stub is never used, catching dead setup.`],
+  [`Slice test`,`A Spring test that loads only one layer, such as @WebMvcTest or @DataJpaTest.`],
+  [`Testcontainers`,`A library that starts real dependencies such as PostgreSQL or Kafka in Docker for integration tests.`],
+  [`Flaky test`,`A test that sometimes passes and sometimes fails without a code change. Fix the nondeterminism; do not retry it away.`],
+  [`Deterministic test`,`A test whose result depends only on its inputs and controlled fixtures, not on time, random data, network or test order.`],
+];
+
+/* ===================== ENGINE (do not edit below) ===================== */
+const escAttr = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PH = PLACEHOLDER_STYLE==='guillemet'
+  ? { split:/(‹[^›]+›)/g, match:/^‹([^›]+)›$/, wrap:n=>'‹'+n+'›' }
+  : { split:/(<[A-Za-z][\w.\-/:@#]*>)/g, match:/^<([A-Za-z][\w.\-/:@#]*)>$/, wrap:n=>'<'+n+'>' };
+
+function buildCommandHTML(cmd){
+  return cmd.split(PH.split).map(p=>{
+    const m = p.match(PH.match);
+    if(m){ const n=m[1]; return `<input class="ph" data-ph="${escAttr(n)}" placeholder="${escAttr(n)}" size="${Math.max(n.length,2)}" spellcheck="false" autocomplete="off">`; }
+    return p ? `<span class="lit">${escHtml(p)}</span>` : '';
+  }).join('');
+}
+function readCommand(codeEl){
+  let out='';
+  codeEl.childNodes.forEach(node=>{
+    if(node.nodeType===1 && node.classList.contains('ph')){ const v=node.value.trim(); out += v ? v : PH.wrap(node.dataset.ph); }
+    else { out += node.textContent; }
+  });
+  return out;
+}
+const cmdRow = (cmd,explain)=>`<div class="cmd"><code class="cmd-code">${buildCommandHTML(cmd)}</code><button class="copy" data-explain="${escAttr(explain)}" aria-label="Copy">copy</button></div>`;
+
+const content=document.getElementById('content'), index=document.getElementById('index');
+function addChip(label,target,lead){const a=document.createElement('a');a.href='#'+target;a.textContent=label;a.dataset.target=target;if(lead)a.classList.add('lead');index.appendChild(a);}
+addChip('★ Scenarios','scenarios',true); addChip('★ '+REFERENCE.accTitle.split(' ')[0],'reference',true);
+DATA.forEach(t=>addChip(t.title.split('(')[0].trim(), t.id));
+
+/* glossary */
+document.getElementById('glossList').innerHTML = GLOSSARY.map(([t,d])=>`<div><dt>${escHtml(t)}</dt><dd>${d}</dd></div>`).join('');
+
+/* scenarios */
+const scn=document.createElement('section'); scn.id='scenarios';
+let sH=`<div class="section-head"><h2>Scenarios &amp; Recipes</h2><span class="meta">"how do I…" → exact steps</span></div>`;
+SCENARIOS.forEach((s,i)=>{
+  let body=''; if(s.when) body+=`<p class="scn-when">${s.when}</p>`; let sb=s.q;
+  s.blocks.forEach(b=>{
+    body+=`<div class="scn-block">`; if(b.label) body+=`<div class="block-label">${b.label}</div>`; body+=`<ol class="steps">`;
+    b.steps.forEach(([c,n])=>{ sb+=' '+c+' '+n; body+=`<li class="step"><span class="step-n">•</span><div class="step-main">${cmdRow(c,n)}<div class="step-note">${n}</div></div></li>`; });
+    body+=`</ol>`; if(b.steps.length>1) body+=`<button class="copy-all">Copy these steps</button>`; body+=`</div>`;
+  });
+  sH+=`<div class="scenario searchable" data-search="${escAttr(sb.toLowerCase())}"><button class="scn-head" aria-expanded="false"><span class="scn-icon">${i+1}</span><span class="scn-q">${s.q}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="scn-body"><div class="scn-inner"><div class="scn-pad">${body}</div></div></div></div>`;
+});
+scn.innerHTML=sH; content.appendChild(scn);
+document.querySelectorAll('.scn-block .steps').forEach(ol=>ol.querySelectorAll('.step-n').forEach((n,i)=>n.textContent=i+1));
+
+/* reference */
+const ref=document.createElement('section'); ref.id='reference';
+let rb='';
+REFERENCE.blocks.forEach(b=>{
+  rb+=`<div class="group-label">${b.label}</div>`;
+  if(b.kind==='grid') rb+=`<div class="types">${b.items.map(([t,d])=>`<div class="type"><b>${escHtml(t)}</b><span>${escHtml(d)}</span></div>`).join('')}</div>`;
+  else if(b.kind==='rule') rb+=`<p class="conv-rule">${b.html}</p>`;
+  else if(b.kind==='cmds') rb+=b.items.map(([c,desc,ex])=>`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+ex).toLowerCase())}">${cmdRow(c,ex)}<div class="desc">${desc}</div></div>`).join('');
+});
+ref.innerHTML=`<div class="section-head"><h2>${REFERENCE.sectionTitle}</h2><span class="meta">${REFERENCE.sectionMeta}</span></div><div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">★</span><span class="topic-title">${REFERENCE.accTitle}</span><span class="topic-sub">${REFERENCE.accSub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${rb}</div></div></div></div>`;
+content.appendChild(ref);
+
+/* topics */
+DATA.forEach((topic,i)=>{
+  const sec=document.createElement('section'); sec.id=topic.id; let gh='';
+  topic.groups.forEach(g=>{
+    gh+=`<div class="group"><div class="group-label">${g.label}</div>`;
+    g.items.forEach(([c,desc,ex])=>{ gh+=`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+(ex||'')).toLowerCase())}">${cmdRow(c,ex||desc)}<div class="desc">${desc}</div></div>`; });
+    gh+=`</div>`;
+  });
+  sec.innerHTML=`<div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="topic-title">${topic.title}</span><span class="topic-sub">${topic.sub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${gh}</div></div></div></div>`;
+  content.appendChild(sec);
+});
+
+/* accordion */
+function setOpen(el,open){el.classList.toggle('open',open);const h=el.querySelector('[aria-expanded]');if(h)h.setAttribute('aria-expanded',open);}
+document.querySelectorAll('.topic-head, .scn-head').forEach(h=>h.addEventListener('click',()=>{const t=h.closest('.topic, .scenario');setOpen(t,!t.classList.contains('open'));}));
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,true));
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,false));
+index.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById(a.dataset.target);const acc=s.querySelector('.topic, .scenario');if(acc)setOpen(acc,true);}));
+
+/* glossary toggle */
+const glossary=document.getElementById('glossary'), glossaryBtn=document.getElementById('glossaryBtn');
+glossaryBtn.onclick=()=>{const o=glossary.classList.toggle('open');glossaryBtn.classList.toggle('active',o);};
+
+/* theme toggle — dark by default; in-memory only (browser storage fails inside sandboxed artifacts) */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(mode){document.documentElement.setAttribute('data-theme',mode);themeBtn.textContent=mode==='dark'?'☀ Light':'☾ Dark';}
+themeBtn.onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyTheme('dark');
+
+/* placeholder inputs */
+content.addEventListener('input',e=>{
+  const inp=e.target; if(!inp.classList||!inp.classList.contains('ph')) return;
+  inp.size=Math.max(inp.value.length||inp.placeholder.length,2); inp.classList.toggle('filled',inp.value.trim().length>0);
+  inp.closest('.cmd-code').querySelectorAll('.ph').forEach(o=>{ if(o!==inp&&o.dataset.ph===inp.dataset.ph){o.value=inp.value;o.size=Math.max(o.value.length||o.placeholder.length,2);o.classList.toggle('filled',o.value.trim().length>0);} });
+});
+content.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('ph')) e.stopPropagation(); });
+
+/* toast */
+const toast=document.getElementById('toast'),toastCmd=document.getElementById('toastCmd'),toastBody=document.getElementById('toastBody');let toastTimer;
+function showToast(cmd,ex){toastCmd.textContent=cmd;toastBody.textContent=ex;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),7000);}
+document.getElementById('toastClose').onclick=()=>toast.classList.remove('show');
+
+/* copy */
+content.addEventListener('click',e=>{
+  const btn=e.target.closest('.copy');
+  if(btn){ const code=btn.parentElement.querySelector('.cmd-code'); const text=readCommand(code);
+    navigator.clipboard.writeText(text).then(()=>{btn.textContent='copied';btn.classList.add('done');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('done');},1300);showToast(text,btn.dataset.explain);}); return; }
+  const ca=e.target.closest('.copy-all');
+  if(ca){ const block=ca.closest('.scn-block'); const text=[...block.querySelectorAll('.cmd-code')].map(readCommand).join('\n');
+    navigator.clipboard.writeText(text).then(()=>{ca.textContent='copied all';ca.classList.add('done');setTimeout(()=>{ca.textContent='Copy these steps';ca.classList.remove('done');},1500);showToast(text,'The key steps in order. Fill any blanks, then run or assemble them.');}); }
+});
+
+/* search */
+const search=document.getElementById('search'),noResults=document.getElementById('noResults');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll('.searchable').forEach(el=>{el.style.display=(!q||el.dataset.search.includes(q))?'':'none';});
+  document.querySelectorAll('.group').forEach(g=>{g.style.display=[...g.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')?'':'none';});
+  let any=false;
+  document.querySelectorAll('main section').forEach(sec=>{
+    const vis=[...sec.querySelectorAll('.searchable')].some(e=>e.style.display!=='none'); sec.style.display=vis?'':'none';
+    if(vis){any=true; if(q){ sec.querySelectorAll('.topic').forEach(t=>{ if([...t.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')) setOpen(t,true); }); sec.querySelectorAll('.scenario.searchable').forEach(s=>{ if(s.style.display!=='none') setOpen(s,true); }); }}
+  });
+  noResults.style.display=any?'none':'block';
+});
+
+/* initial state: first scenario + first topic open */
+const firstScn=document.querySelector('#scenarios .scenario'); if(firstScn) setOpen(firstScn,true);
+const firstTopic=document.querySelector('#'+DATA[0].id+' .topic'); if(firstTopic) setOpen(firstTopic,true);
+</script>
+</body>
+</html>
