@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/bozduran/snipsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/bozduran/snipsheet/actions/workflows/ci.yml)
 
-Offline cheat sheets in your editor sidebar. SnipSheet bundles 21 curated command references, groups them by topic, lets you pin favorites, and hides the groups or individual sheets you do not need.
+Offline cheat sheets in your editor sidebar. SnipSheet bundles 22 curated command references, groups them by topic, lets you pin favorites, and hides the groups or individual sheets you do not need.
 
 - **Search at the top of the sidebar** across titles, descriptions, keywords and group names.
 - **Seven groups**: Git & GitHub, Containers, Java & Spring, Salesforce, Reporting & Data, Languages & Syntax, AI & Tooling.

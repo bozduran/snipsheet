@@ -29,7 +29,7 @@
     {
       "id": "languages-syntax",
       "title": "Languages & Syntax",
-      "description": "Go, PowerShell and regular expressions."
+      "description": "Bash/Linux, Go, PowerShell and regular expressions."
     },
     {
       "id": "ai-tooling",
@@ -388,6 +388,33 @@
         "discover",
         "dashboard",
         "lucene"
+      ]
+    },
+    {
+      "id": "bash-linux",
+      "title": "Bash & Linux",
+      "file": "bash-linux-cheatsheet.html",
+      "group": "languages-syntax",
+      "description": "Shell basics, files, pipes, permissions, processes, networking, scripting and system services.",
+      "keywords": [
+        "bash",
+        "shell",
+        "linux",
+        "unix",
+        "cli",
+        "command line",
+        "grep",
+        "find",
+        "xargs",
+        "pipe",
+        "redirect",
+        "chmod",
+        "permissions",
+        "process",
+        "kill",
+        "ssh",
+        "curl",
+        "script"
       ]
     },
     {
