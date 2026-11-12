@@ -14,7 +14,7 @@
     {
       "id": "java-spring",
       "title": "Java & Spring",
-      "description": "Streams, lambdas, Maven builds and Spring Boot fundamentals."
+      "description": "Dates and times, streams, lambdas, JUnit/Mockito, Maven and Spring Boot."
     },
     {
       "id": "salesforce",
@@ -206,6 +206,30 @@
         "timestamp",
         "dst",
         "iso-8601"
+      ]
+    },
+    {
+      "id": "java-testing",
+      "title": "JUnit 5 & Mockito",
+      "file": "java-testing-cheatsheet.html",
+      "group": "java-spring",
+      "description": "JUnit Jupiter assertions, parameterized tests, Mockito stubs, captors and Spring test slices.",
+      "keywords": [
+        "junit",
+        "junit 5",
+        "jupiter",
+        "mockito",
+        "test",
+        "testing",
+        "assertion",
+        "parameterized",
+        "mock",
+        "stub",
+        "verify",
+        "captor",
+        "spring test",
+        "mockmvc",
+        "tdd"
       ]
     },
     {
