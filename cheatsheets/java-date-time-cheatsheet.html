@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Date &amp; Time — Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- EDIT THEME ① : swap these two display/body fonts for a distinct look -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Spline+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* EDIT THEME ② : two palettes. DARK is the default (page loads dark) and the
+     toggle in the toolbar switches to LIGHT. In each theme, the only thing you
+     usually change per-sheet is --accent (and --accent-soft). Keep code surfaces
+     dark in BOTH themes — it reads well and keeps the two looking related. */
+
+  /* ---- DARK (default) ---- */
+  :root,[data-theme="dark"]{
+    --bg:#171310;          /* page background (dark) */
+    --paper:#211b16;       /* card background (slightly lighter than bg) */
+    --ink:#f6eee5;         /* main text */
+    --ink-soft:#b7a596;    /* secondary text */
+    --line:#2f2720;        /* hairlines */
+    --line-strong:#493b2f; /* borders */
+    --accent:#e3a062;      /* copper — the one accent hue */
+    --accent-soft:#efbd90;
+    --green:#7dd6a4;       /* success (copied badge) */
+    --code-bg:#0e0b08;     /* darkest: the code surface */
+    --code-ink:#f1e9e0;
+    --code-dim:#958577;
+    --code-ph:#f3c969;     /* editable blank — gold reads on dark code */
+    --code-green:#7dd6a4;  /* "filled" blank colour */
+    --on-accent:#1a110a;   /* text on accent backgrounds (dark, since accent is light here) */
+    --radius:10px;
+    --dot:.7px;            /* background dot size */
+    /* EDIT THEME ③ : font-family names (must match the <link> above) */
+    --font-display:'Playfair Display',Georgia,serif;
+    --font-body:'Spline Sans',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  /* ---- LIGHT (toggle target) ---- */
+  [data-theme="light"]{
+    --bg:#f5efe7;
+    --paper:#fffdf8;
+    --ink:#251b13;
+    --ink-soft:#6c5a4a;
+    --line:#e3d8ca;
+    --line-strong:#d0bfab;
+    --accent:#a45322;      /* a deeper shade of the SAME hue for the light background */
+    --accent-soft:#b96b34;
+    --green:#15803d;
+    --code-bg:#17110c;     /* code stays dark in light mode too */
+    --code-ink:#f1e9e0;
+    --code-dim:#958577;
+    --code-ph:#f3c969;
+    --code-green:#7dd6a4;
+    --on-accent:#ffffff;   /* text on accent backgrounds (white on the deep accent) */
+    --dot:.6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;transition:background-color .3s ease}
+  body,.topic,.scenario,.panel-pad,.btn,.search input,.toast,.cmd,.type{transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) var(--dot),transparent var(--dot));background-size:22px 22px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  header{padding:64px 0 26px}
+  .kicker{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2.5rem,8vw,4.2rem);line-height:.98;letter-spacing:-.025em;margin-bottom:16px}
+  h1 .mark{color:var(--accent);font-family:var(--font-mono);font-size:.62em;font-weight:600}
+  .lede{font-size:1.05rem;color:var(--ink-soft);max-width:54ch}
+  .lede code{font-family:var(--font-mono);font-size:.85em;color:var(--accent)}
+  .hint{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);margin-top:14px;border-left:2px solid var(--accent);padding-left:10px}
+  .controls{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:18px 0 14px;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font-family:var(--font-mono);font-size:.9rem;padding:12px 14px 12px 40px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45}
+  .btn{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;padding:11px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink-soft);cursor:pointer;transition:all .18s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+  .panel.open{grid-template-rows:1fr;margin-bottom:26px}
+  .panel-inner{overflow:hidden}
+  .panel-pad{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);padding:20px 22px;margin-top:2px}
+  .panel-pad h3{font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:3px}
+  .panel-pad .sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);margin-bottom:16px}
+  .gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px 24px}
+  .gloss dt{font-family:var(--font-mono);font-size:.82rem;color:var(--accent);margin-bottom:3px}
+  .gloss dd{font-size:.9rem;color:var(--ink-soft);line-height:1.5}
+  .index{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+  .index a{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:99px;transition:all .15s}
+  .index a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .index a.lead{border-color:var(--accent);color:var(--accent)}
+  .index a.lead:hover{background:var(--accent);color:var(--on-accent)}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--font-display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em}
+  .section-head .meta{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim)}
+  section{margin-bottom:14px;scroll-margin-top:90px}
+  .topic{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+  .topic-head{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .topic-head:hover .topic-title{color:var(--accent)}
+  .num{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);border:1px solid var(--line-strong);border-radius:6px;padding:3px 7px;flex-shrink:0}
+  .topic-title{font-family:var(--font-display);font-size:1.45rem;font-weight:400;letter-spacing:0;transition:color .2s;flex:1}
+  .topic-sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);font-weight:400}
+  .chev{flex-shrink:0;transition:transform .3s ease;color:var(--ink-soft)}
+  .topic.open .chev,.scenario.open .chev{transform:rotate(90deg)}
+  .topic-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .topic.open .topic-body{grid-template-rows:1fr}
+  .topic-body-inner{overflow:hidden}
+  .topic-pad{padding:0 20px 22px;border-top:1px solid var(--line)}
+  .group-label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft);margin:22px 0 10px}
+  .scenario{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden;margin-bottom:10px}
+  .scn-head{display:flex;align-items:center;gap:13px;width:100%;padding:16px 18px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .scn-head:hover .scn-q{color:var(--accent)}
+  .scn-icon{flex-shrink:0;width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+  .scn-q{flex:1;font-family:var(--font-display);font-size:1.18rem;font-weight:400;letter-spacing:0;transition:color .2s}
+  .scn-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .scenario.open .scn-body{grid-template-rows:1fr}
+  .scn-inner{overflow:hidden}
+  .scn-pad{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .scn-when{font-size:.92rem;color:var(--ink-soft);margin:14px 0 2px;font-style:italic}
+  .scn-block{margin-top:14px}
+  .block-label{font-family:var(--font-mono);font-size:.71rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:10px}
+  .steps{list-style:none}
+  .step{display:flex;gap:11px;margin-bottom:11px}
+  .step-n{flex-shrink:0;width:22px;height:22px;margin-top:7px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-family:var(--font-mono);font-size:.68rem;color:var(--accent)}
+  .step-main{flex:1;min-width:0}
+  .step-note{font-size:.88rem;color:var(--ink-soft);margin:3px 0 0 2px}
+  .copy-all{margin-top:4px;font-family:var(--font-mono);font-size:.73rem;padding:9px 14px;border:1px dashed var(--line-strong);border-radius:8px;background:none;color:var(--ink-soft);cursor:pointer;transition:all .15s}
+  .copy-all:hover{border-color:var(--accent);color:var(--accent)}
+  .copy-all.done{color:var(--green);border-color:var(--green)}
+  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin:6px 0 18px}
+  .type{display:flex;gap:9px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
+  .type b{font-family:var(--font-mono);color:var(--code-ph);font-size:.78rem;flex-shrink:0;white-space:nowrap}
+  .type span{font-size:.84rem;color:var(--code-dim)}
+  .conv-rule{font-size:.92rem;color:var(--ink-soft);margin-bottom:8px}
+  .conv-rule code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .cmd{display:flex;align-items:stretch;gap:0;margin-bottom:8px;border-radius:8px;overflow:hidden;border:1px solid #232a33;background:var(--code-bg)}
+  .cmd-code{flex:1;font-family:var(--font-mono);font-size:.84rem;color:var(--code-ink);padding:9px 14px;overflow-x:auto;white-space:pre;line-height:1.7;display:flex;align-items:center;flex-wrap:wrap}
+  .cmd-code .lit{white-space:pre}
+  .ph{font-family:var(--font-mono);font-size:.84rem;background:color-mix(in srgb,var(--code-ph) 15%,transparent);color:var(--code-ph);border:none;border-bottom:1px dashed var(--code-ph);padding:1px 2px;margin:0 1px;outline:none;border-radius:3px 3px 0 0;transition:background .15s;min-width:1ch}
+  .ph::placeholder{color:var(--code-ph);opacity:.55;font-style:italic}
+  .ph:focus{background:color-mix(in srgb,var(--code-ph) 28%,transparent)}
+  .ph.filled{color:var(--code-green);border-bottom-color:var(--code-green);background:color-mix(in srgb,var(--code-green) 16%,transparent)}
+  .copy{flex-shrink:0;border:none;border-left:1px solid #232a33;background:#161b22;color:var(--code-dim);font-family:var(--font-mono);font-size:.7rem;padding:0 15px;cursor:pointer;transition:all .15s;letter-spacing:.05em;align-self:stretch}
+  .copy:hover{background:#1c232c;color:var(--code-ink)}
+  .copy.done{color:var(--code-green)}
+  .desc{font-size:.92rem;color:var(--ink-soft);margin:1px 0 13px 2px}
+  .desc code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .no-results{display:none;text-align:center;padding:50px 0;color:var(--ink-soft);font-family:var(--font-mono);font-size:.9rem}
+  footer{padding:40px 0 70px;margin-top:30px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:.74rem;color:var(--code-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);width:min(560px,calc(100% - 36px));z-index:60;background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px -12px rgba(20,20,30,.35);padding:18px 20px 19px;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .35s}
+  .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .toast-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .toast-badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-accent);background:var(--green);padding:3px 8px;border-radius:99px}
+  .toast-title{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);flex:1}
+  .toast-close{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:1.2rem;line-height:1;padding:2px 4px;border-radius:6px}
+  .toast-close:hover{color:var(--accent);background:var(--line)}
+  .toast-cmd{font-family:var(--font-mono);font-size:.82rem;color:var(--code-ink);background:var(--code-bg);border-radius:8px;padding:9px 12px;margin-bottom:12px;overflow-x:auto;white-space:pre;max-height:150px}
+  .toast-body{font-size:1rem;color:var(--ink);line-height:1.6}
+  .toast-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 0 14px;width:100%}
+  .toast.show .toast-progress{animation:drain 7s linear forwards}
+  @keyframes drain{from{width:100%}to{width:0%}}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+  @media(max-width:540px){header{padding:42px 0 22px}.topic-sub{display:none}.cmd-code{font-size:.79rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header>
+    <!-- EDIT CONTENT ① : header text -->
+    <div class="kicker">Java · java.time &amp; legacy · Java 8+</div>
+    <h1><span class="mark">◷</span> java date &amp; time</h1>
+    <p class="lede">A date is not a string, and a timestamp is not a local date. This sheet helps you pick the right <code>java.time</code> type for the job, cross time zones without losing the instant, and bridge the legacy <code>Date</code> and <code>Calendar</code> APIs you still meet in old code.</p>
+    <p class="hint">⌨ Gold blanks like ‹zone› are editable — guillemets keep Java generics like List‹Event› intact. ⊕ Copying explains the call. ☀/☾ toggles light &amp; dark.</p>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search…  e.g. Instant or ZoneId" autocomplete="off">
+    </label>
+    <button class="btn" id="themeBtn" aria-label="Toggle light and dark mode">☀ Light</button>
+    <button class="btn" id="glossaryBtn">Glossary</button>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+  </div>
+
+  <div class="panel glossary" id="glossary">
+    <div class="panel-inner"><div class="panel-pad">
+      <h3>Date &amp; time glossary</h3>
+      <div class="sub">the temporal words, in plain language</div>
+      <dl class="gloss gloss-grid" id="glossList"></dl>
+    </div></div>
+  </div>
+
+  <nav class="index" id="index"></nav>
+  <main id="content"></main>
+  <div class="no-results" id="noResults">Nothing matches that search.</div>
+
+  <footer>
+    <span>Pick the type, keep the zone, copy safely. Empty blanks copy as ‹placeholder›.</span>
+    <span><a href="#top">↑ back to top</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-top"><span class="toast-badge">copied</span><span class="toast-title">what this does</span><button class="toast-close" id="toastClose" aria-label="Dismiss">×</button></div>
+  <div class="toast-cmd" id="toastCmd"></div>
+  <div class="toast-body" id="toastBody"></div>
+  <div class="toast-progress"></div>
+</div>
+
+<script>
+/* =================================================================
+   EDIT CONTENT ② : PLACEHOLDER STYLE
+   'angle'     →  <name>   (use for CLI / shells / most languages)
+   'guillemet' →  ‹name›   (use when the language uses literal < >,
+                            e.g. HTML/XML markup, regex, Apex generics)
+   ================================================================= */
+const PLACEHOLDER_STYLE = 'guillemet';
+
+/* EDIT CONTENT ③ : SCENARIOS — task-first recipes ("how do I…")
+   Each block's steps are [code, note]. Multi-step blocks get a "Copy these steps" button. */
+const SCENARIOS = [
+  {
+    q:`Stamp an event with the current UTC time`,
+    when:`Logs, database columns and API payloads usually want one unambiguous moment, not the server's local wall clock.`,
+    blocks:[ { label:`Capture, trim, write`, steps:[
+      [`Instant ‹now› = Instant.now();`,`Capture the current moment on the UTC timeline. Instant has no time zone and no calendar fields — it is just seconds and nanoseconds since 1970-01-01T00:00:00Z.`],
+      [`Instant ‹stored› = ‹now›.truncatedTo(ChronoUnit.MILLIS);`,`Trim to milliseconds before storing in a typical timestamp column. Databases often keep only microseconds or milliseconds anyway, and trimming makes values easier to compare and deduplicate.`],
+      [`String ‹wire› = DateTimeFormatter.ISO_INSTANT.format(‹stored›);`,`Write ISO-8601 with a trailing Z, for example 2026-11-12T17:15:22Z. This is the form logs, JSON and other systems can parse without knowing your server's zone.`],
+    ]}]
+  },
+  {
+    q:`Store a birthday or anniversary`,
+    when:`A birthday is a calendar date, not a moment: it should look the same in every time zone.`,
+    blocks:[ { label:`Build, parse, persist`, steps:[
+      [`LocalDate ‹birthday› = LocalDate.of(‹year›, Month.MAY, ‹day›);`,`Build a date with no time and no zone. Use Month.MAY or the number 5, and a real day; LocalDate rejects impossible dates such as February 30.`],
+      [`LocalDate ‹parsed› = LocalDate.parse(‹isoText›);`,`Parse yyyy-MM-dd text. The no-argument parser uses ISO_LOCAL_DATE; a malformed value throws DateTimeParseException, so validate at the input boundary.`],
+      [`java.sql.Date ‹column› = java.sql.Date.valueOf(‹birthday›);`,`For a SQL DATE column, use valueOf(LocalDate) and read it back with toLocalDate(). Do not convert a birthday to an Instant — it has no time of day, so there is no single moment to store.`],
+    ]}]
+  },
+  {
+    q:`Schedule 09:00 in a specific time zone`,
+    when:`Meetings and reminders belong to a place. The same wall-clock time is a different instant in every zone, and DST can move it.`,
+    blocks:[ { label:`Zone the wall clock`, steps:[
+      [`ZoneId ‹zone› = ZoneId.of("Europe/Athens");`,`Use an IANA region ID, not a three-letter abbreviation. Region IDs carry the DST rules; abbreviations such as EET or CST are ambiguous.`],
+      [`ZonedDateTime ‹meeting› = ZonedDateTime.of(‹date›, LocalTime.of(9, 0), ‹zone›);`,`Attach the zone to the local wall time. ZonedDateTime resolves the offset for that date, so 09:00 still means 09:00 after a DST change.`],
+      [`Instant ‹trigger› = ‹meeting›.toInstant();`,`Store the exact instant for the scheduler. Keep the zone ID beside it if you need to show “09:00 Athens” later; the instant alone cannot reconstruct the intended wall clock.`],
+      [`String ‹display› = ‹meeting›.format(DateTimeFormatter.ofPattern("EEE dd MMM uuuu HH:mm z", Locale.ENGLISH));`,`Render the zone name so people can see which 09:00 you mean. A fixed offset such as +02:00 is not enough if the event is in the future and the region changes its rules.`],
+    ]}]
+  },
+  {
+    q:`Count days between two dates`,
+    when:`Reports, SLAs and “days until” counters need calendar days; elapsed 24-hour blocks are a different question.`,
+    blocks:[ { label:`Total days vs breakdown`, steps:[
+      [`long ‹days› = ChronoUnit.DAYS.between(‹start›, ‹end›);`,`Count whole calendar days from start to end. The end is exclusive in the calculation, so November 12 to November 13 is 1. For LocalDate this is exactly the difference in dates.`],
+      [`Period ‹human› = Period.between(‹start›, ‹end›);`,`Get a years/months/days breakdown, the way people say it out loud. One month can be 28 to 31 days, so the components are not the same as a single day count.`],
+      [`long ‹months› = ChronoUnit.MONTHS.between(‹start›, ‹end›);`,`Count complete months only. Useful for age or tenure when leftover days should not round up. Use Period when you need the leftover days too.`],
+    ]}]
+  },
+  {
+    q:`Parse and format a custom date`,
+    when:`Users type dates in local formats, while APIs and databases should use ISO-8601.`,
+    blocks:[ { label:`One formatter, both directions`, steps:[
+      [`DateTimeFormatter ‹fmt› = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ENGLISH);`,`Build an immutable, thread-safe formatter. uuuu is the proleptic year and is the safe choice for pattern parsing; yyyy is year-of-era and behaves differently in strict mode or near year zero.`],
+      [`LocalDate ‹date› = LocalDate.parse(‹text›, ‹fmt›);`,`Parse the text with the same formatter. A mismatch throws DateTimeParseException — catch it and return a validation message instead of letting it escape as a server error.`],
+      [`String ‹display› = ‹date›.format(‹fmt›);`,`Format back to text. Keep custom patterns at the UI boundary; for APIs and storage prefer DateTimeFormatter.ISO_LOCAL_DATE (yyyy-MM-dd).`],
+      [`String ‹localized› = ‹date›.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(Locale.GERMANY));`,`Use a localized style when the user expects their own language instead of a hand-written pattern. Locale controls month names, ordering and separators.`],
+    ]}]
+  },
+  {
+    q:`Bridge a legacy java.util.Date`,
+    when:`Old frameworks, JDBC drivers and libraries still hand you Date or Calendar. Convert once at the boundary and keep java.time inside.`,
+    blocks:[ { label:`Both directions at the boundary`, steps:[
+      [`Instant ‹instant› = ‹legacyDate›.toInstant();`,`Date is really an instant in milliseconds. toInstant() makes that explicit and is the clean entry point into java.time.`],
+      [`ZonedDateTime ‹zdt› = ‹instant›.atZone(ZoneId.systemDefault());`,`Attach a zone before asking for calendar fields. Date itself has no zone, even though its toString() prints one — that display uses the JVM default.`],
+      [`LocalDate ‹date› = ‹zdt›.toLocalDate();`,`Now you can work with the date the user actually saw. If the legacy value was a SQL DATE, call toLocalDate() directly instead — java.sql.Date.toInstant() throws.`],
+      [`java.util.Date ‹back› = java.util.Date.from(‹instant›);`,`Going back is a one-liner. Prefer java.time in new code and convert only at the library boundary, not in the middle of your business logic.`],
+    ]}]
+  },
+];
+
+/* EDIT CONTENT ④ : REFERENCE — the "mental model" block at the top.
+   block.kind: 'grid'  → items are [token, meaning]  (quick-glance grid)
+               'cmds'  → items are [code, short, explanation]  (copyable)
+               'rule'  → { html:'a <code>note</code> paragraph' } */
+const REFERENCE = {
+  sectionTitle:`The Timeline`,
+  sectionMeta:`types · pattern letters · safe conversions`,
+  accTitle:`Orientation`,
+  accSub:`pick a type · cross safely`,
+  blocks:[
+    { label:`Pick a shape`, kind:'grid', items:[
+      [`Instant`,`a point on the UTC timeline: logs, DB timestamps`],
+      [`LocalDate`,`a calendar date: birthday, invoice, holiday`],
+      [`LocalTime`,`a wall-clock time with no date or zone`],
+      [`LocalDateTime`,`date + time, still no zone: not a moment`],
+      [`OffsetDateTime`,`date + time + fixed offset: good for wire formats`],
+      [`ZonedDateTime`,`date + time + region + DST rules: good for meetings`],
+      [`Duration`,`elapsed time in seconds/nanos: 90 minutes`],
+      [`Period`,`calendar amount in years/months/days: 2 months`],
+      [`ZoneId`,`a region such as Europe/Athens, with its rules`],
+      [`DateTimeFormatter`,`turns temporal values into text and back`],
+    ]},
+    { label:`The orienting rule`, kind:'rule', html:`Choose the smallest type that still answers the question. A birthday is a <code>LocalDate</code>; a log line is an <code>Instant</code>; a meeting is a <code>ZonedDateTime</code>. When the exact moment matters, store the <code>Instant</code> and keep the <code>ZoneId</code> beside it.` },
+    { label:`Pattern letters that matter`, kind:'grid', items:[
+      [`uuuu`,`proleptic year — safest for parsing`],
+      [`yyyy`,`year-of-era — common, but strict parsing differs`],
+      [`MM / dd / HH / mm`,`month, day, 24-hour, minute`],
+      [`XXX`,`offset like +02:00 (XX gives +0200)`],
+      [`VV`,`zone ID like Europe/Athens`],
+      [`z`,`zone name like EET — display only, ambiguous`],
+      [`DD`,`day-of-year, not day-of-month`],
+      [`YYYY`,`week-based year — usually not what you want`],
+    ]},
+    { label:`The safe conversion path`, kind:'cmds', items:[
+      [`‹zdt›.toInstant()`,`Zoned to exact moment.`,`Use when you need to store, compare or transmit the point in time. The zone information is not carried by Instant; keep it separately if you need it later.`],
+      [`‹instant›.atZone(‹zone›)`,`Moment to zoned calendar.`,`Attach the zone whose local date and time you want to see. The instant stays the same; only the wall-clock representation changes.`],
+      [`‹ldt›.atZone(‹zone›)`,`Wall clock to zoned moment.`,`Resolve a LocalDateTime against a zone. During a DST gap the local time may be shifted forward; during an overlap the earlier offset is chosen by default.`],
+      [`‹sqlDate›.toLocalDate()`,`SQL DATE to LocalDate.`,`Use this direct bridge for java.sql.Date. Its toInstant() method throws UnsupportedOperationException because a SQL date has no time component.`],
+    ]},
+  ]
+};
+
+/* EDIT CONTENT ⑤ : DATA — the main reference, simple → complex.
+   Each item is [code, short-label, explanation]. Group items under labels. */
+const DATA = [
+  { id:"now", title:"Now & Clocks", sub:"instant · clock · epoch", groups:[
+    { label:"Capture now", items:[
+      [`Instant ‹now› = Instant.now();`,`Current moment on the timeline.`,`The default clock reads the system clock and returns a point on the UTC timeline. Instant has no zone, so it is safe to store and compare; format it in a zone only when you display it.`],
+      [`Instant ‹nowUtc› = Instant.now(Clock.systemUTC());`,`Explicit UTC clock.`,`Uses an explicit time source instead of the implicit default. Passing a Clock makes it replaceable instead of hidden inside a static call.`],
+      [`Clock ‹clock› = Clock.fixed(Instant.parse("2026-11-12T17:15:22Z"), ZoneOffset.UTC);`,`A frozen clock for tests.`,`Fixed always returns the same instant and zone. Inject it into the code under test so assertions do not depend on the real date or machine clock.`],
+      [`Instant ‹now› = Instant.now(‹clock›);`,`Read from an injected clock.`,`Assign it to a variable with the same pattern. In tests, hand it the fixed clock; in production, hand it Clock.systemUTC() or Clock.system(zone).`],
+    ]},
+    { label:"Epoch values and precision", items:[
+      [`long ‹millis› = ‹instant›.toEpochMilli();`,`Instant to epoch milliseconds.`,`Milliseconds since 1970-01-01T00:00:00Z, the bridge to java.util.Date, JWT timestamps and many database columns. It loses any precision finer than a millisecond.`],
+      [`Instant ‹instant› = Instant.ofEpochMilli(‹millis›);`,`Epoch milliseconds to Instant.`,`Rebuild an instant from the same count. For whole seconds use Instant.ofEpochSecond(seconds), or ofEpochSecond(seconds, nanoAdjustment) when you also have nanos.`],
+      [`long ‹seconds› = ‹instant›.getEpochSecond();`,`The seconds component of the epoch count.`,`Nanoseconds live separately in getNano(); this is not a rounded millisecond value. It is useful for compact storage and wire formats that use seconds.`],
+      [`Instant ‹trimmed› = ‹instant›.truncatedTo(ChronoUnit.SECONDS);`,`Truncate precision.`,`Drop smaller fields before comparison or storage; ChronoUnit.MILLIS, MICROS and SECONDS are typical. Truncation can make two nearby events compare equal, which is often desirable for deduplication.`],
+      [`Instant ‹later› = ‹instant›.plus(Duration.ofMinutes(‹30›));`,`Add elapsed time.`,`Duration is exact: 30 minutes is always 30 minutes. Do not use Period here — months and years need a calendar and a zone, which Instant does not have.`],
+    ]},
+  ]},
+  { id:"local", title:"Local Dates & Times", sub:"no zone, no ambiguity", groups:[
+    { label:"Build a wall clock", items:[
+      [`LocalDate ‹date› = LocalDate.of(‹year›, Month.NOVEMBER, ‹day›);`,`A specific calendar date.`,`LocalDate is just year, month and day. It is right for birthdays, holidays, invoice dates and any “date on the calendar” that should not change when the server moves to another time zone.`],
+      [`LocalTime ‹time› = LocalTime.of(‹hour›, ‹minute›);`,`A time of day.`,`Hours and minutes, optionally seconds and nanos. LocalTime has no date, so it suits opening hours or a daily alarm time, not a timestamp.`],
+      [`LocalDateTime ‹local› = LocalDateTime.of(‹date›, ‹time›);`,`Date plus time, no zone.`,`This is a wall-clock reading, not a point on the timeline. 09:30 on the same date is a different instant in Athens and New York, so LocalDateTime alone cannot identify a moment.`],
+      [`LocalDate ‹today› = LocalDate.now(ZoneId.of("Europe/Athens"));`,`Today in a chosen zone.`,`Always pass a zone in server code. LocalDate.now() silently uses the JVM default, which may be UTC in a container and the developer's laptop locally.`],
+    ]},
+    { label:"Parse, split and convert", items:[
+      [`LocalDate ‹date› = LocalDate.parse("2026-11-12");`,`Parse an ISO date.`,`The no-argument parser expects yyyy-MM-dd. It throws DateTimeParseException on invalid text, so validate user input before calling it.`],
+      [`LocalDateTime ‹local› = LocalDateTime.parse("2026-11-12T09:30");`,`Parse an ISO date-time.`,`The default format is yyyy-MM-ddTHH:mm:ss, with seconds optional. It still has no offset or zone; add one with atZone before comparing it to another instant.`],
+      [`LocalDate ‹date› = ‹local›.toLocalDate();`,`Split a LocalDateTime.`,`The matching toLocalTime() extracts the time. Neither operation attaches a zone, so the result is still a wall-clock value.`],
+      [`YearMonth ‹month› = YearMonth.from(‹date›);`,`A month without a day.`,`Useful for billing periods and expiry dates such as “valid through 2026-11”. MonthDay is the corresponding month-and-day type for recurring dates.`],
+      [`ZonedDateTime ‹zoned› = ‹local›.atZone(ZoneId.of("Europe/Athens"));`,`Attach a zone.`,`This is the missing step that turns a wall-clock reading into a real moment. The zone supplies the offset and the DST rules for that date.`],
+    ]},
+  ]},
+  { id:"zones", title:"Zones & Offsets", sub:"region · offset · same instant", groups:[
+    { label:"Name the place", items:[
+      [`ZoneId ‹zone› = ZoneId.of("Europe/Athens");`,`An IANA region.`,`Region IDs such as Europe/Athens and America/New_York include the full history and future rules for DST. Prefer them over abbreviations: CST could mean US Central, China Standard or Cuba Standard.`],
+      [`ZoneId ‹zone› = ZoneId.systemDefault();`,`The JVM default zone.`,`Useful for showing local time to one user, dangerous in server logic because the value depends on how the JVM was started. Pass an explicit zone wherever correctness matters.`],
+      [`ZoneOffset ‹offset› = ZoneOffset.ofHours(‹2›);`,`A fixed UTC offset.`,`An offset is only the difference from UTC, such as +02:00. It never changes for DST and cannot tell you whether a region is on summer time.`],
+      [`ZonedDateTime ‹zoned› = ZonedDateTime.now(ZoneId.of("Europe/Athens"));`,`Current time in a zone.`,`The result carries the local date-time, the offset in force and the region ID. Use it for display and for zone-aware date math.`],
+    ]},
+    { label:"Move between representations", items:[
+      [`ZonedDateTime ‹ny› = ‹zoned›.withZoneSameInstant(ZoneId.of("America/New_York"));`,`Same moment, another zone.`,`The instant does not move; the local clock changes. This is what you want for a meeting shown to people in two offices: one event on the timeline, two wall clocks.`],
+      [`ZonedDateTime ‹localAgain› = ‹zoned›.withZoneSameLocal(ZoneId.of("America/New_York"));`,`Same wall clock, another zone.`,`Keeps 09:30 as 09:30 and recomputes the instant. Use it for recurring local times, not for converting an existing event — the two values are usually different moments.`],
+      [`OffsetDateTime ‹odt› = ‹zoned›.toOffsetDateTime();`,`Drop the region, keep the offset.`,`OffsetDateTime is ideal for a wire format such as 2026-11-12T09:30+02:00. It preserves the offset but not the region, so future DST rules are lost.`],
+      [`ZoneOffset ‹actual› = ‹zoned›.getOffset();`,`Offset in force.`,`Read the offset at that exact date, not a fixed property of the zone. Athens is +02:00 in winter and +03:00 in summer.`],
+      [`ZonedDateTime ‹strict› = ZonedDateTime.ofStrict(‹local›, ZoneOffset.ofHours(‹2›), ZoneId.of("Europe/Athens"));`,`Reject an invalid offset.`,`This fails with DateTimeException if the supplied offset is not valid for that zone at that local time. Use it when an external payload claims both a zone and an offset and you need to verify they agree.`],
+    ]},
+  ]},
+  { id:"amounts", title:"Duration & Period", sub:"elapsed vs calendar", groups:[
+    { label:"Measure elapsed time", items:[
+      [`Duration ‹d› = Duration.between(‹start›, ‹end›);`,`Elapsed time.`,`Works with Instant, LocalDateTime and other time-based temporals. For ZonedDateTime it resolves the values to instants first, so a DST change is included. LocalDateTime has no zone, so it cannot see a DST jump.`],
+      [`Duration ‹short› = Duration.ofMinutes(‹90›);`,`A literal duration.`,`Readable units range from nanos to days. ofMinutes(90) equals ofHours(1).plusMinutes(30); Duration normalizes to seconds and nanos internally.`],
+      [`long ‹seconds› = ‹duration›.toSeconds();`,`Duration to total seconds.`,`For 90 minutes this is 5400, not 30. Use toMinutes(), toHours() or toMillis() for other whole units.`],
+      [`Duration ‹gap› = Duration.between(‹zdtBeforeDst›, ‹zdtAfterDst›);`,`Elapsed time across DST.`,`Two ZonedDateTime values are measured on the timeline, so a spring-forward day measures 23 hours and an autumn fall-back day measures 25. Duration is the right measure for elapsed time; use LocalDate for calendar days.`],
+    ]},
+    { label:"Measure calendar time", items:[
+      [`Period ‹p› = Period.between(‹startDate›, ‹endDate›);`,`Calendar difference.`,`Returns years, months and days the way people say them out loud. The components are not normalized into total days; one month can be 28 to 31 days.`],
+      [`Period ‹p› = Period.ofMonths(‹2›);`,`A literal period.`,`A calendar amount, not a fixed number of seconds. Adding P2M to January 31 gives March 31; adding it to February 29 gives April 29.`],
+      [`LocalDate ‹due› = ‹start›.plus(‹period›);`,`Apply a period to a date.`,`Period works with LocalDate and LocalDateTime because they have calendar fields. Applying it to an Instant throws UnsupportedTemporalTypeException: an instant has only elapsed time.`],
+      [`long ‹days› = ChronoUnit.DAYS.between(‹start›, ‹end›);`,`Total days, not components.`,`Use ChronoUnit.DAYS for one number and Period for a breakdown. For whole months, ChronoUnit.MONTHS counts only complete months and can differ from Period.getMonths().`],
+      [`Period ‹normalized› = ‹period›.normalized();`,`Normalize years and months.`,`Rolls 12 months into 1 year but leaves days alone because their length varies. For example, P1Y14M becomes P2Y2M; days are not converted.`],
+      [`Duration ‹parsed› = Duration.parse("PT1H30M");`,`Parse an ISO duration.`,`ISO-8601 time amounts use PT, as in PT1H30M; date amounts such as P2M are parsed by Period. Do not confuse a two-month Period with a two-minute Duration.`],
+    ]},
+  ]},
+  { id:"format", title:"Format & Parse", sub:"DateTimeFormatter", groups:[
+    { label:"Ready-made formatters", items:[
+      [`String ‹text› = DateTimeFormatter.ISO_LOCAL_DATE.format(‹date›);`,`ISO date to text.`,`yyyy-MM-dd, the safest default for APIs, logs, filenames and databases. The constant is immutable and can be shared across threads.`],
+      [`LocalDate ‹date› = LocalDate.parse(‹text›, DateTimeFormatter.ISO_LOCAL_DATE);`,`ISO text to date.`,`For a LocalDateTime use ISO_LOCAL_DATE_TIME; for text with an offset use ISO_OFFSET_DATE_TIME; for a full region use ISO_ZONED_DATE_TIME.`],
+      [`String ‹text› = DateTimeFormatter.ISO_INSTANT.format(‹instant›);`,`Instant to ISO text.`,`Writes UTC with a trailing Z, for example 2026-11-12T17:15:22Z. ISO_INSTANT formats an Instant directly; a pattern-based formatter needs a zone before it can format one.`],
+      [`Instant ‹instant› = Instant.parse("2026-11-12T17:15:22Z");`,`ISO text to Instant.`,`The trailing Z is required. If the text carries +02:00 instead, parse with OffsetDateTime.parse and call toInstant().`],
+    ]},
+    { label:"Custom patterns", items:[
+      [`DateTimeFormatter ‹fmt› = DateTimeFormatter.ofPattern("dd MMM uuuu", Locale.ENGLISH);`,`A custom pattern.`,`Always supply a Locale for month and day names; otherwise the JVM default can turn March into März and break an assertion. uuuu is the proleptic year.`],
+      [`String ‹label› = ‹date›.format(‹fmt›);`,`Format with the pattern.`,`The formatter can format any temporal that has the required fields. Asking for a time field from a LocalDate throws UnsupportedTemporalTypeException.`],
+      [`LocalDate ‹date› = LocalDate.parse(‹text›, ‹fmt›);`,`Parse with the pattern.`,`Use the same formatter for parse and format. Catch DateTimeParseException at the boundary and return a validation error instead of letting it escape as a 500.`],
+      [`DateTimeFormatter ‹strict› = ‹fmt›.withResolverStyle(ResolverStyle.STRICT);`,`Reject impossible dates.`,`SMART is the default and may adjust February 30 to February 28. STRICT rejects it. With STRICT, use uuuu rather than yyyy in the pattern.`],
+      [`DateTimeFormatter ‹utc› = ‹fmt›.withZone(ZoneOffset.UTC);`,`Give a formatter a zone.`,`Needed when formatting an Instant, or when forcing a zoned value into a particular zone. The formatter, not the Instant, decides how the timeline is rendered.`],
+      [`DateTimeFormatter ‹localized› = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(Locale.GERMANY);`,`A localized style.`,`Uses the locale's own date order and names. Good for UI; bad for machine-readable output, where ISO-8601 is the safer contract.`],
+    ]},
+  ]},
+  { id:"math", title:"Date Math & Boundaries", sub:"plus · with · adjusters", groups:[
+    { label:"Add and subtract", items:[
+      [`LocalDate ‹next› = ‹date›.plusDays(‹7›);`,`Add calendar days.`,`Returns a new object; LocalDate is immutable. Use minusDays to go back. The original value never changes.`],
+      [`LocalDate ‹nextMonth› = ‹date›.plusMonths(‹1›);`,`Add a month, clamping.`,`Month lengths vary, so January 31 plus one month is February 28, or February 29 in a leap year. The day is clamped to the target month's last valid day.`],
+      [`LocalDateTime ‹later› = ‹local›.plus(Duration.ofHours(‹2›));`,`Add elapsed time.`,`For a LocalDateTime this is simple arithmetic on the wall clock. If the value represents a real meeting, do the math on a ZonedDateTime or Instant so DST is handled.`],
+      [`LocalDate ‹payday› = ‹date›.with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY));`,`Jump to a weekday.`,`nextOrSame returns today if it is already Friday, otherwise the next Friday. next() always moves forward; previousOrSame() and previous() go backward.`],
+    ]},
+    { label:"Find boundaries", items:[
+      [`ZonedDateTime ‹start› = ‹date›.atStartOfDay(‹zone›);`,`First moment of a day.`,`This is not always 00:00: in a zone whose DST jump happens at midnight, the first valid moment can be 01:00. atStartOfDay(zone) asks the rules instead of assuming.`],
+      [`ZonedDateTime ‹end› = ‹date›.plusDays(1).atStartOfDay(‹zone›);`,`Start of the next day.`,`Use a half-open interval [start, end) for queries. It avoids the classic 23:59:59.999 bug and works correctly on 23- and 25-hour DST days.`],
+      [`LocalDate ‹last› = ‹date›.with(TemporalAdjusters.lastDayOfMonth());`,`Last day of the month.`,`Leap years and 30/31-day months are handled for you. For the last day of the year use lastDayOfYear().`],
+      [`boolean ‹leap› = ‹date›.isLeapYear();`,`Leap-year check.`,`Uses the Gregorian rule: divisible by 4, except centuries not divisible by 400. lengthOfMonth() and lengthOfYear() give the sizes directly.`],
+      [`Stream<LocalDate> ‹week› = ‹start›.datesUntil(‹end›, Period.ofDays(‹7›));`,`Walk dates in steps (Java 9+).`,`A lazy stream from start inclusive to end exclusive. The second argument is a period step; datesUntil is handy for reports and calendars, but it is not available on Java 8.`],
+      [`LocalDate ‹first› = ‹date›.with(TemporalAdjusters.firstDayOfNextMonth());`,`First day of the next month.`,`Useful for billing periods. Adjusters are immutable rules, so they can be stored in a constant and reused safely.`],
+    ]},
+  ]},
+  { id:"compare", title:"Compare & Sort", sub:"instant vs calendar", groups:[
+    { label:"Compare values", items:[
+      [`boolean ‹before› = ‹dateA›.isBefore(‹dateB›);`,`Calendar order.`,`Works on LocalDate, LocalTime, LocalDateTime, Instant and the other java.time types. These types are immutable and implement Comparable, so isBefore reads naturally.`],
+      [`boolean ‹sameMoment› = ‹zdtA›.toInstant().equals(‹zdtB›.toInstant());`,`Same point on the timeline.`,`ZonedDateTime.equals also compares the local date-time, offset and zone. Two values for the same instant in different zones are not equal, even though they represent the same moment.`],
+      [`boolean ‹sameInstant› = ‹zdtA›.isEqual(‹zdtB›);`,`Timeline equality.`,`isEqual compares only the instant. Use it for “did these happen at the same time?”. Use equals when you also care that the zone and local representation match.`],
+      [`int ‹order› = ‹instantA›.compareTo(‹instantB›);`,`Three-way comparison.`,`Negative if A is earlier, zero if equal, positive if later. java.time types implement Comparable, so this is what sorting and TreeMap use.`],
+    ]},
+    { label:"Sort collections", items:[
+      [`‹events›.sort(Comparator.comparing(‹Event›::‹timestamp›));`,`Sort by a date field.`,`The field can be Instant, LocalDate or any Comparable temporal. The list is sorted in place; use stream().sorted(...) if you need a new list.`],
+      [`‹events›.sort(Comparator.comparing(‹Event›::‹timestamp›).reversed());`,`Newest first.`,`reversed() flips the whole comparator. For a secondary order, chain thenComparing(...) before or after reversed depending on which part you want reversed.`],
+      [`‹events›.sort(Comparator.comparing(‹Event›::‹timestamp›, Comparator.nullsLast(Comparator.naturalOrder())));`,`Sort with null timestamps.`,`A null date throws inside the default comparator. nullsLast keeps undated events at the end; nullsFirst puts them at the top. Decide explicitly instead of letting a random NPE decide.`],
+      [`Duration ‹age› = Duration.between(‹created›, Instant.now());`,`Age since a timestamp.`,`Duration is Comparable too, so you can compare ages directly. For “days old” in a user's zone, convert the instant to a ZonedDateTime and compare LocalDates.`],
+    ]},
+  ]},
+  { id:"dst", title:"DST & Zone Rules", sub:"gaps · overlaps · tzdata", groups:[
+    { label:"Inspect the rules", items:[
+      [`ZoneRules ‹rules› = ‹zone›.getRules();`,`The zone's rule book.`,`A ZoneRules object answers offset and transition questions for one region. It comes from the JVM's time-zone database, which is updated independently of your code.`],
+      [`boolean ‹summer› = ‹rules›.isDaylightSavings(‹instant›);`,`Is DST active?`,`Ask at a specific instant; the answer changes across the year. Use getOffset(instant) for the offset itself and treat this as a display or diagnostic check.`],
+      [`List<ZoneOffset> ‹valid› = ‹rules›.getValidOffsets(‹local›);`,`Offsets valid for a local time.`,`One offset means a normal time. Two means an overlap, where the clock went back and this wall time happens twice. Zero means a gap, where the clock jumped forward and this wall time never happens.`],
+      [`ZoneOffsetTransition ‹next› = ‹rules›.nextTransition(‹instant›);`,`Next clock change.`,`Returns the next transition after the given instant, or null if the zone has no more transitions. Use it for countdowns or for explaining why a local time is missing.`],
+    ]},
+    { label:"Handle gaps and overlaps", items:[
+      [`ZonedDateTime ‹resolved› = ‹local›.atZone(‹zone›);`,`Resolve a local time.`,`In a gap, java.time shifts the local time forward by the length of the gap instead of throwing. In an overlap, it picks the earlier offset. Inspect the result if the input came from a user.`],
+      [`ZonedDateTime ‹laterOffset› = ‹resolved›.withLaterOffsetAtOverlap();`,`Choose the second occurrence.`,`During an autumn overlap, this selects the later of the two possible instants. withEarlierOffsetAtOverlap() selects the first. The method does nothing outside an overlap.`],
+      [`ZonedDateTime ‹strict› = ZonedDateTime.ofStrict(‹local›, ‹offset›, ‹zone›);`,`Reject a contradictory zone and offset.`,`Throws if the offset is not valid for that local time in that zone. Use it when validating data that claims both, instead of silently accepting a mismatch.`],
+      [`String ‹id› = ‹zone›.getId();`,`Store the region, not the offset.`,`Persist Europe/Athens rather than +02:00 if future dates must respect DST. An offset is a snapshot; a region ID is the rule set.`],
+      [`ZoneId ‹zone› = ZoneId.of(‹id›, ZoneId.SHORT_IDS);`,`Map a legacy abbreviation.`,`SHORT_IDS resolves common three-letter names, but the mapping is a convenience, not a guarantee. Prefer migrating stored values to full IANA IDs.`],
+    ]},
+  ]},
+  { id:"legacy", title:"Legacy Date & Calendar", sub:"bridges · pitfalls", groups:[
+    { label:"java.util.Date", items:[
+      [`Instant ‹instant› = ‹date›.toInstant();`,`Date to Instant.`,`The clean entry point. A java.util.Date is a count of milliseconds since the epoch, so toInstant() is lossless up to milliseconds.`],
+      [`java.util.Date ‹date› = java.util.Date.from(‹instant›);`,`Instant to Date.`,`Use it only at an API boundary that still requires the old type. Milliseconds are preserved; sub-millisecond precision is truncated.`],
+      [`LocalDate ‹localDate› = ‹date›.toInstant().atZone(‹zone›).toLocalDate();`,`Date to LocalDate.`,`Pick the zone that defines which calendar day you mean. There is no universal answer: 23:30 UTC is already the next day in Athens.`],
+      [`String ‹shown› = ‹date›.toString();`,`Date's display is not its zone.`,`toString() formats in the JVM default zone, but the Date itself has no zone. Two servers can print different text for the same Date. Convert to Instant and format with an explicit zone.`],
+    ]},
+    { label:"Calendar and SQL types", items:[
+      [`Instant ‹instant› = ‹calendar›.toInstant();`,`Calendar to Instant.`,`Available since Java 8. Calendar carries a TimeZone and mutable fields; toInstant() collapses it to the timeline. For a GregorianCalendar, toZonedDateTime() preserves the zone instead.`],
+      [`ZonedDateTime ‹zoned› = ‹gregorianCalendar›.toZonedDateTime();`,`Calendar to ZonedDateTime.`,`Keeps the calendar's zone and local fields. Only GregorianCalendar has this method; a plain Calendar reference must go through toInstant().atZone(zone).`],
+      [`LocalDate ‹date› = ‹sqlDate›.toLocalDate();`,`SQL DATE to LocalDate.`,`The direct bridge. Do not call toInstant() on java.sql.Date: it throws UnsupportedOperationException because a SQL date has no time-of-day.`],
+      [`java.sql.Timestamp ‹ts› = java.sql.Timestamp.from(‹instant›);`,`Instant to SQL TIMESTAMP.`,`Timestamp keeps nanoseconds, so it is the best legacy type for a database timestamp. Read it back with toInstant() rather than toLocalDateTime() unless the column is zone-less by design.`],
+      [`java.sql.Date ‹sqlDate› = java.sql.Date.valueOf(‹localDate›);`,`LocalDate to SQL DATE.`,`The matching bridge for a DATE column. The value has no time component, which is exactly what a birthday or accounting date needs.`],
+      [`int ‹month› = ‹calendar›.get(Calendar.MONTH) + 1;`,`Calendar months are zero-based.`,`JANUARY is 0, so January prints as 0 unless you add 1. This is one of the classic legacy bugs; it disappears when you move to LocalDate.getMonthValue().`],
+    ]},
+    { label:"Replace the old formatter", items:[
+      [`DateTimeFormatter ‹fmt› = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ENGLISH);`,`Replace SimpleDateFormat.`,`DateTimeFormatter is immutable and thread-safe; SimpleDateFormat is not. Never share a SimpleDateFormat instance across request threads.`],
+    ]},
+  ]},
+  { id:"edge", title:"Edge Cases & Recipes", sub:"the ones that bite", groups:[
+    { label:"Numbers and boundaries", items:[
+      [`long ‹epochDay› = ‹date›.toEpochDay();`,`Days since 1970-01-01.`,`A compact, zone-free way to store or compare dates. The count is negative before 1970. Rebuild with LocalDate.ofEpochDay(epochDay).`],
+      [`LocalDate ‹date› = LocalDate.ofEpochDay(‹epochDay›);`,`Epoch day to LocalDate.`,`The inverse operation. Unlike epoch millis, this has no time or zone and is ideal for a date-only column.`],
+      [`int ‹length› = ‹date›.lengthOfMonth();`,`Days in this month.`,`Returns 28, 29, 30 or 31 for the date's month and year. Use it instead of a hard-coded table; February depends on the year.`],
+      [`boolean ‹leap› = Year.isLeap(‹year›);`,`Leap year for a year number.`,`A static check when you only have the year, not a LocalDate. The same Gregorian rules apply.`],
+    ]},
+    { label:"Patterns and awkward data", items:[
+      [`DateTimeFormatter ‹fmt› = DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.US);`,`Human date, fixed locale.`,`Locale.US makes the month name and ordering deterministic. Without it, the same pattern can produce different text on a developer laptop and a server.`],
+      [`DateTimeFormatter ‹week› = DateTimeFormatter.ofPattern("YYYY-'W'ww", Locale.UK);`,`Week-based year.`,`YYYY is the week-based year and ww the week number under the locale's week rules; Locale.UK uses ISO weeks. Near New Year, YYYY can differ from the calendar year, which is often a bug in filenames and reports. Use uuuu if you mean the calendar year.`],
+      [`DateTimeFormatter ‹literal› = DateTimeFormatter.ofPattern("'Day' d 'of' MMMM", Locale.ENGLISH);`,`Quote literal text.`,`Single quotes protect letters that would otherwise be pattern symbols. To print a literal apostrophe, double it: ''.`],
+      [`TemporalAdjuster ‹nextMonday› = TemporalAdjusters.next(DayOfWeek.MONDAY);`,`Name a reusable adjustment.`,`Adjusters are rules from one temporal to another. Store a common rule in a constant when several reports or screens need the same “next Monday” behavior.`],
+      [`String ‹iso› = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(‹odt›);`,`Serialize an offset date-time.`,`Produces 2026-11-12T09:30:00+02:00. This is a good JSON representation when the consumer needs the local time and the offset, but not a full region.`],
+      [`ZonedDateTime ‹roundTrip› = ZonedDateTime.parse(‹isoZoned›);`,`Parse a zoned timestamp.`,`Expects an ISO value with an offset and a bracketed region, such as 2026-11-12T09:30:00+02:00[Europe/Athens]. Use OffsetDateTime.parse if the bracketed region is absent.`],
+    ]},
+  ]},
+];
+
+/* EDIT CONTENT ⑥ : GLOSSARY — [term, plain-language definition] */
+const GLOSSARY = [
+  [`Instant`,`A single point on the UTC timeline, stored as seconds plus nanoseconds since 1970-01-01T00:00:00Z. It has no calendar or time zone.`],
+  [`LocalDate, LocalTime, LocalDateTime`,`Date and/or time without a zone. They describe what a calendar or clock on the wall says, not a unique instant.`],
+  [`ZonedDateTime`,`A local date-time plus a region ID and the offset in force at that moment. Carries DST rules, so it can resolve gaps and overlaps.`],
+  [`OffsetDateTime`,`A local date-time plus a fixed offset such as +02:00. Great for ISO-8601 payloads; it does not carry a region's future DST rules.`],
+  [`ZoneId, ZoneOffset`,`ZoneId names a region such as Europe/Athens and its rules; ZoneOffset is only the fixed difference from UTC, such as +02:00.`],
+  [`Duration, Period`,`Duration measures elapsed time in seconds and nanos; Period measures calendar amounts in years, months and days. They behave differently across DST and month ends.`],
+  [`Epoch`,`The reference point 1970-01-01T00:00:00Z. “Epoch millis” is a count of milliseconds since then, useful for legacy APIs and storage.`],
+  [`DST`,`Daylight saving time. Clocks jump forward in spring (a gap) and back in autumn (an overlap), so a local time can be missing or happen twice.`],
+  [`ISO-8601`,`The international date/time text format: 2026-11-12, 09:30, 2026-11-12T09:30:00+02:00. Use it for machines and long-term storage.`],
+  [`DateTimeFormatter`,`An immutable, thread-safe formatter and parser for java.time values. Replaces SimpleDateFormat.`],
+  [`ChronoUnit`,`A unit such as DAYS or MONTHS used by between() and plus(). DAYS.between gives total days, while Period.between gives a years/months/days breakdown.`],
+  [`TemporalAdjuster`,`A rule that moves a date to another date, such as lastDayOfMonth() or next(DayOfWeek.MONDAY).`],
+  [`java.util.Date`,`A legacy instant in milliseconds. It has no zone, despite toString() printing one; use toInstant() to enter java.time.`],
+  [`Calendar`,`The old mutable date-time class with zero-based months and a TimeZone. It is not thread-safe; prefer ZonedDateTime.`],
+  [`Clock`,`An injectable source of “now”. Use a fixed Clock in tests so time-dependent code is deterministic.`],
+  [`ResolverStyle`,`How strictly a formatter resolves parsed fields. STRICT rejects impossible dates; SMART adjusts them, so February 30 can become February 28.`],
+];
+
+/* ===================== ENGINE (do not edit below) ===================== */
+const escAttr = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PH = PLACEHOLDER_STYLE==='guillemet'
+  ? { split:/(‹[^›]+›)/g, match:/^‹([^›]+)›$/, wrap:n=>'‹'+n+'›' }
+  : { split:/(<[A-Za-z][\w.\-/:@#]*>)/g, match:/^<([A-Za-z][\w.\-/:@#]*)>$/, wrap:n=>'<'+n+'>' };
+
+function buildCommandHTML(cmd){
+  return cmd.split(PH.split).map(p=>{
+    const m = p.match(PH.match);
+    if(m){ const n=m[1]; return `<input class="ph" data-ph="${escAttr(n)}" placeholder="${escAttr(n)}" size="${Math.max(n.length,2)}" spellcheck="false" autocomplete="off">`; }
+    return p ? `<span class="lit">${escHtml(p)}</span>` : '';
+  }).join('');
+}
+function readCommand(codeEl){
+  let out='';
+  codeEl.childNodes.forEach(node=>{
+    if(node.nodeType===1 && node.classList.contains('ph')){ const v=node.value.trim(); out += v ? v : PH.wrap(node.dataset.ph); }
+    else { out += node.textContent; }
+  });
+  return out;
+}
+const cmdRow = (cmd,explain)=>`<div class="cmd"><code class="cmd-code">${buildCommandHTML(cmd)}</code><button class="copy" data-explain="${escAttr(explain)}" aria-label="Copy">copy</button></div>`;
+
+const content=document.getElementById('content'), index=document.getElementById('index');
+function addChip(label,target,lead){const a=document.createElement('a');a.href='#'+target;a.textContent=label;a.dataset.target=target;if(lead)a.classList.add('lead');index.appendChild(a);}
+addChip('★ Scenarios','scenarios',true); addChip('★ '+REFERENCE.accTitle.split(' ')[0],'reference',true);
+DATA.forEach(t=>addChip(t.title.split('(')[0].trim(), t.id));
+
+/* glossary */
+document.getElementById('glossList').innerHTML = GLOSSARY.map(([t,d])=>`<div><dt>${escHtml(t)}</dt><dd>${d}</dd></div>`).join('');
+
+/* scenarios */
+const scn=document.createElement('section'); scn.id='scenarios';
+let sH=`<div class="section-head"><h2>Scenarios &amp; Recipes</h2><span class="meta">"how do I…" → exact steps</span></div>`;
+SCENARIOS.forEach((s,i)=>{
+  let body=''; if(s.when) body+=`<p class="scn-when">${s.when}</p>`; let sb=s.q;
+  s.blocks.forEach(b=>{
+    body+=`<div class="scn-block">`; if(b.label) body+=`<div class="block-label">${b.label}</div>`; body+=`<ol class="steps">`;
+    b.steps.forEach(([c,n])=>{ sb+=' '+c+' '+n; body+=`<li class="step"><span class="step-n">•</span><div class="step-main">${cmdRow(c,n)}<div class="step-note">${n}</div></div></li>`; });
+    body+=`</ol>`; if(b.steps.length>1) body+=`<button class="copy-all">Copy these steps</button>`; body+=`</div>`;
+  });
+  sH+=`<div class="scenario searchable" data-search="${escAttr(sb.toLowerCase())}"><button class="scn-head" aria-expanded="false"><span class="scn-icon">${i+1}</span><span class="scn-q">${s.q}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="scn-body"><div class="scn-inner"><div class="scn-pad">${body}</div></div></div></div>`;
+});
+scn.innerHTML=sH; content.appendChild(scn);
+document.querySelectorAll('.scn-block .steps').forEach(ol=>ol.querySelectorAll('.step-n').forEach((n,i)=>n.textContent=i+1));
+
+/* reference */
+const ref=document.createElement('section'); ref.id='reference';
+let rb='';
+REFERENCE.blocks.forEach(b=>{
+  rb+=`<div class="group-label">${b.label}</div>`;
+  if(b.kind==='grid') rb+=`<div class="types">${b.items.map(([t,d])=>`<div class="type"><b>${escHtml(t)}</b><span>${escHtml(d)}</span></div>`).join('')}</div>`;
+  else if(b.kind==='rule') rb+=`<p class="conv-rule">${b.html}</p>`;
+  else if(b.kind==='cmds') rb+=b.items.map(([c,desc,ex])=>`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+ex).toLowerCase())}">${cmdRow(c,ex)}<div class="desc">${desc}</div></div>`).join('');
+});
+ref.innerHTML=`<div class="section-head"><h2>${REFERENCE.sectionTitle}</h2><span class="meta">${REFERENCE.sectionMeta}</span></div><div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">★</span><span class="topic-title">${REFERENCE.accTitle}</span><span class="topic-sub">${REFERENCE.accSub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${rb}</div></div></div></div>`;
+content.appendChild(ref);
+
+/* topics */
+DATA.forEach((topic,i)=>{
+  const sec=document.createElement('section'); sec.id=topic.id; let gh='';
+  topic.groups.forEach(g=>{
+    gh+=`<div class="group"><div class="group-label">${g.label}</div>`;
+    g.items.forEach(([c,desc,ex])=>{ gh+=`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+(ex||'')).toLowerCase())}">${cmdRow(c,ex||desc)}<div class="desc">${desc}</div></div>`; });
+    gh+=`</div>`;
+  });
+  sec.innerHTML=`<div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="topic-title">${topic.title}</span><span class="topic-sub">${topic.sub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${gh}</div></div></div></div>`;
+  content.appendChild(sec);
+});
+
+/* accordion */
+function setOpen(el,open){el.classList.toggle('open',open);const h=el.querySelector('[aria-expanded]');if(h)h.setAttribute('aria-expanded',open);}
+document.querySelectorAll('.topic-head, .scn-head').forEach(h=>h.addEventListener('click',()=>{const t=h.closest('.topic, .scenario');setOpen(t,!t.classList.contains('open'));}));
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,true));
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,false));
+index.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById(a.dataset.target);const acc=s.querySelector('.topic, .scenario');if(acc)setOpen(acc,true);}));
+
+/* glossary toggle */
+const glossary=document.getElementById('glossary'), glossaryBtn=document.getElementById('glossaryBtn');
+glossaryBtn.onclick=()=>{const o=glossary.classList.toggle('open');glossaryBtn.classList.toggle('active',o);};
+
+/* theme toggle — dark by default; in-memory only (browser storage fails inside sandboxed artifacts) */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(mode){document.documentElement.setAttribute('data-theme',mode);themeBtn.textContent=mode==='dark'?'☀ Light':'☾ Dark';}
+themeBtn.onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyTheme('dark');
+
+/* placeholder inputs */
+content.addEventListener('input',e=>{
+  const inp=e.target; if(!inp.classList||!inp.classList.contains('ph')) return;
+  inp.size=Math.max(inp.value.length||inp.placeholder.length,2); inp.classList.toggle('filled',inp.value.trim().length>0);
+  inp.closest('.cmd-code').querySelectorAll('.ph').forEach(o=>{ if(o!==inp&&o.dataset.ph===inp.dataset.ph){o.value=inp.value;o.size=Math.max(o.value.length||o.placeholder.length,2);o.classList.toggle('filled',o.value.trim().length>0);} });
+});
+content.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('ph')) e.stopPropagation(); });
+
+/* toast */
+const toast=document.getElementById('toast'),toastCmd=document.getElementById('toastCmd'),toastBody=document.getElementById('toastBody');let toastTimer;
+function showToast(cmd,ex){toastCmd.textContent=cmd;toastBody.textContent=ex;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),7000);}
+document.getElementById('toastClose').onclick=()=>toast.classList.remove('show');
+
+/* copy */
+content.addEventListener('click',e=>{
+  const btn=e.target.closest('.copy');
+  if(btn){ const code=btn.parentElement.querySelector('.cmd-code'); const text=readCommand(code);
+    navigator.clipboard.writeText(text).then(()=>{btn.textContent='copied';btn.classList.add('done');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('done');},1300);showToast(text,btn.dataset.explain);}); return; }
+  const ca=e.target.closest('.copy-all');
+  if(ca){ const block=ca.closest('.scn-block'); const text=[...block.querySelectorAll('.cmd-code')].map(readCommand).join('\n');
+    navigator.clipboard.writeText(text).then(()=>{ca.textContent='copied all';ca.classList.add('done');setTimeout(()=>{ca.textContent='Copy these steps';ca.classList.remove('done');},1500);showToast(text,'The key steps in order. Fill any blanks, then run or assemble them.');}); }
+});
+
+/* search */
+const search=document.getElementById('search'),noResults=document.getElementById('noResults');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll('.searchable').forEach(el=>{el.style.display=(!q||el.dataset.search.includes(q))?'':'none';});
+  document.querySelectorAll('.group').forEach(g=>{g.style.display=[...g.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')?'':'none';});
+  let any=false;
+  document.querySelectorAll('main section').forEach(sec=>{
+    const vis=[...sec.querySelectorAll('.searchable')].some(e=>e.style.display!=='none'); sec.style.display=vis?'':'none';
+    if(vis){any=true; if(q){ sec.querySelectorAll('.topic').forEach(t=>{ if([...t.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')) setOpen(t,true); }); sec.querySelectorAll('.scenario.searchable').forEach(s=>{ if(s.style.display!=='none') setOpen(s,true); }); }}
+  });
+  noResults.style.display=any?'none':'block';
+});
+
+/* initial state: first scenario + first topic open */
+const firstScn=document.querySelector('#scenarios .scenario'); if(firstScn) setOpen(firstScn,true);
+const firstTopic=document.querySelector('#'+DATA[0].id+' .topic'); if(firstTopic) setOpen(firstTopic,true);
+</script>
+</body>
+</html>

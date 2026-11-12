@@ -183,6 +183,32 @@
       ]
     },
     {
+      "id": "java-date-time",
+      "title": "Java Date & Time",
+      "file": "java-date-time-cheatsheet.html",
+      "group": "java-spring",
+      "description": "Modern java.time types, time zones, durations, formatting and legacy Date bridges.",
+      "keywords": [
+        "java",
+        "date",
+        "time",
+        "java.time",
+        "instant",
+        "localdate",
+        "localdatetime",
+        "zoneddatetime",
+        "zoneid",
+        "duration",
+        "period",
+        "datetimeformatter",
+        "legacy",
+        "calendar",
+        "timestamp",
+        "dst",
+        "iso-8601"
+      ]
+    },
+    {
       "id": "maven",
       "title": "Maven",
       "file": "maven-cheatsheet.html",

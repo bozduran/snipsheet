@@ -11,7 +11,7 @@ import {
 test('bundled manifest parses and covers every sheet file', () => {
   const catalog = loadCatalogFixture();
   assert.equal(catalog.groups.length, 7);
-  assert.equal(catalog.sheets.length, 18);
+  assert.equal(catalog.sheets.length, 19);
 
   const manifestFiles = catalog.sheets.map((sheet) => sheet.file).sort();
   assert.deepEqual(manifestFiles, sheetFiles().filter((file) => file !== 'cheatsheet-template.html'));
@@ -53,6 +53,7 @@ test('the real catalog maps files to the expected ids', () => {
   const catalog = loadCatalogFixture();
   assert.equal(sheetByFile(catalog, 'git-cheatsheet.html').id, 'git');
   assert.equal(sheetByFile(catalog, 'java-streams-cheatsheet.html').id, 'java-streams');
+  assert.equal(sheetByFile(catalog, 'java-date-time-cheatsheet.html').id, 'java-date-time');
   assert.equal(sheetByFile(catalog, 'jaspersoft-advanced-cheatsheet.html').id, 'jaspersoft-advanced');
 });
 

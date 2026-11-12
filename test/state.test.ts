@@ -73,7 +73,7 @@ test('hiding a group hides its sheets but keeps the group in the model', () => {
   const state = stateWith({ hiddenGroups: ['java-spring'] });
   const java = state.groups.find((group) => group.id === 'java-spring');
   assert.ok(java);
-  assert.equal(java.sheets.length, 4);
+  assert.equal(java.sheets.length, 5);
   assert.equal(visibleSheetStates(state).some((sheet) => sheet.groupId === 'java-spring'), false);
 });
 
