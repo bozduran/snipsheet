@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bash &amp; Linux — Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- EDIT THEME ① : swap these two display/body fonts for a distinct look -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* EDIT THEME ② : two palettes. DARK is the default (page loads dark) and the
+     toggle in the toolbar switches to LIGHT. In each theme, the only thing you
+     usually change per-sheet is --accent (and --accent-soft). Keep code surfaces
+     dark in BOTH themes — it reads well and keeps the two looking related. */
+
+  /* ---- DARK (default) ---- */
+  :root,[data-theme="dark"]{
+    --bg:#081217;
+    --paper:#0e1d24;
+    --ink:#e7f7fb;
+    --ink-soft:#93b2bc;
+    --line:#1c2e36;
+    --line-strong:#2b444e;
+    --accent:#67e8f9;
+    --accent-soft:#a5f3fc;
+    --green:#86efac;
+    --code-bg:#050b0e;
+    --code-ink:#e8f6fa;
+    --code-dim:#7b98a2;
+    --code-ph:#fcd34d;
+    --code-green:#86efac;
+    --on-accent:#04181e;
+    --radius:10px;
+    --dot:.7px;
+    --font-display:'Space Mono',Georgia,serif;
+    --font-body:'IBM Plex Sans',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  /* ---- LIGHT (toggle target) ---- */
+  [data-theme="light"]{
+    --bg:#eef7fa;
+    --paper:#ffffff;
+    --ink:#12262d;
+    --ink-soft:#4c6b75;
+    --line:#d6e6eb;
+    --line-strong:#bfd6dd;
+    --accent:#0e7490;
+    --accent-soft:#0891b2;
+    --green:#15803d;
+    --code-bg:#0a1519;
+    --code-ink:#e8f6fa;
+    --code-dim:#7b98a2;
+    --code-ph:#fcd34d;
+    --code-green:#86efac;
+    --on-accent:#ffffff;
+    --dot:.6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;transition:background-color .3s ease}
+  body,.topic,.scenario,.panel-pad,.btn,.search input,.toast,.cmd,.type{transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) var(--dot),transparent var(--dot));background-size:22px 22px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  header{padding:64px 0 26px}
+  .kicker{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2.5rem,8vw,4.2rem);line-height:.98;letter-spacing:-.025em;margin-bottom:16px}
+  h1 .mark{color:var(--accent);font-family:var(--font-mono);font-size:.62em;font-weight:600}
+  .lede{font-size:1.05rem;color:var(--ink-soft);max-width:54ch}
+  .lede code{font-family:var(--font-mono);font-size:.85em;color:var(--accent)}
+  .hint{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);margin-top:14px;border-left:2px solid var(--accent);padding-left:10px}
+  .controls{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:18px 0 14px;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font-family:var(--font-mono);font-size:.9rem;padding:12px 14px 12px 40px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.45}
+  .btn{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;padding:11px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink-soft);cursor:pointer;transition:all .18s;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s ease}
+  .panel.open{grid-template-rows:1fr;margin-bottom:26px}
+  .panel-inner{overflow:hidden}
+  .panel-pad{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);padding:20px 22px;margin-top:2px}
+  .panel-pad h3{font-family:var(--font-display);font-size:1.2rem;font-weight:600;margin-bottom:3px}
+  .panel-pad .sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);margin-bottom:16px}
+  .gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px 24px}
+  .gloss dt{font-family:var(--font-mono);font-size:.82rem;color:var(--accent);margin-bottom:3px}
+  .gloss dd{font-size:.9rem;color:var(--ink-soft);line-height:1.5}
+  .index{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:34px;padding-bottom:30px;border-bottom:1px solid var(--line)}
+  .index a{font-family:var(--font-mono);font-size:.74rem;color:var(--ink-soft);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:99px;transition:all .15s}
+  .index a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .index a.lead{border-color:var(--accent);color:var(--accent)}
+  .index a.lead:hover{background:var(--accent);color:var(--on-accent)}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--font-display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em}
+  .section-head .meta{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim)}
+  section{margin-bottom:14px;scroll-margin-top:90px}
+  .topic{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+  .topic-head{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .topic-head:hover .topic-title{color:var(--accent)}
+  .num{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);border:1px solid var(--line-strong);border-radius:6px;padding:3px 7px;flex-shrink:0}
+  .topic-title{font-family:var(--font-display);font-size:1.3rem;font-weight:600;letter-spacing:-.01em;transition:color .2s;flex:1}
+  .topic-sub{font-family:var(--font-mono);font-size:.72rem;color:var(--code-dim);font-weight:400}
+  .chev{flex-shrink:0;transition:transform .3s ease;color:var(--ink-soft)}
+  .topic.open .chev,.scenario.open .chev{transform:rotate(90deg)}
+  .topic-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .topic.open .topic-body{grid-template-rows:1fr}
+  .topic-body-inner{overflow:hidden}
+  .topic-pad{padding:0 20px 22px;border-top:1px solid var(--line)}
+  .group-label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-soft);margin:22px 0 10px}
+  .scenario{border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);overflow:hidden;margin-bottom:10px}
+  .scn-head{display:flex;align-items:center;gap:13px;width:100%;padding:16px 18px;cursor:pointer;background:none;border:none;text-align:left;font-family:inherit;color:var(--ink)}
+  .scn-head:hover .scn-q{color:var(--accent)}
+  .scn-icon{flex-shrink:0;width:27px;height:27px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+  .scn-q{flex:1;font-family:var(--font-display);font-size:1.05rem;font-weight:600;letter-spacing:-.01em;transition:color .2s}
+  .scn-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  .scenario.open .scn-body{grid-template-rows:1fr}
+  .scn-inner{overflow:hidden}
+  .scn-pad{padding:2px 18px 18px;border-top:1px solid var(--line)}
+  .scn-when{font-size:.92rem;color:var(--ink-soft);margin:14px 0 2px;font-style:italic}
+  .scn-block{margin-top:14px}
+  .block-label{font-family:var(--font-mono);font-size:.71rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-soft);margin-bottom:10px}
+  .steps{list-style:none}
+  .step{display:flex;gap:11px;margin-bottom:11px}
+  .step-n{flex-shrink:0;width:22px;height:22px;margin-top:7px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-family:var(--font-mono);font-size:.68rem;color:var(--accent)}
+  .step-main{flex:1;min-width:0}
+  .step-note{font-size:.88rem;color:var(--ink-soft);margin:3px 0 0 2px}
+  .copy-all{margin-top:4px;font-family:var(--font-mono);font-size:.73rem;padding:9px 14px;border:1px dashed var(--line-strong);border-radius:8px;background:none;color:var(--ink-soft);cursor:pointer;transition:all .15s}
+  .copy-all:hover{border-color:var(--accent);color:var(--accent)}
+  .copy-all.done{color:var(--green);border-color:var(--green)}
+  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin:6px 0 18px}
+  .type{display:flex;gap:9px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
+  .type b{font-family:var(--font-mono);color:var(--code-ph);font-size:.78rem;flex-shrink:0;white-space:nowrap}
+  .type span{font-size:.84rem;color:var(--code-dim)}
+  .conv-rule{font-size:.92rem;color:var(--ink-soft);margin-bottom:8px}
+  .conv-rule code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .cmd{display:flex;align-items:stretch;gap:0;margin-bottom:8px;border-radius:8px;overflow:hidden;border:1px solid #232a33;background:var(--code-bg)}
+  .cmd-code{flex:1;font-family:var(--font-mono);font-size:.84rem;color:var(--code-ink);padding:9px 14px;overflow-x:auto;white-space:pre;line-height:1.7;display:flex;align-items:center;flex-wrap:wrap}
+  .cmd-code .lit{white-space:pre}
+  .ph{font-family:var(--font-mono);font-size:.84rem;background:color-mix(in srgb,var(--code-ph) 15%,transparent);color:var(--code-ph);border:none;border-bottom:1px dashed var(--code-ph);padding:1px 2px;margin:0 1px;outline:none;border-radius:3px 3px 0 0;transition:background .15s;min-width:1ch}
+  .ph::placeholder{color:var(--code-ph);opacity:.55;font-style:italic}
+  .ph:focus{background:color-mix(in srgb,var(--code-ph) 28%,transparent)}
+  .ph.filled{color:var(--code-green);border-bottom-color:var(--code-green);background:color-mix(in srgb,var(--code-green) 16%,transparent)}
+  .copy{flex-shrink:0;border:none;border-left:1px solid #232a33;background:#161b22;color:var(--code-dim);font-family:var(--font-mono);font-size:.7rem;padding:0 15px;cursor:pointer;transition:all .15s;letter-spacing:.05em;align-self:stretch}
+  .copy:hover{background:#1c232c;color:var(--code-ink)}
+  .copy.done{color:var(--code-green)}
+  .desc{font-size:.92rem;color:var(--ink-soft);margin:1px 0 13px 2px}
+  .desc code{font-family:var(--font-mono);font-size:.82em;background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .no-results{display:none;text-align:center;padding:50px 0;color:var(--ink-soft);font-family:var(--font-mono);font-size:.9rem}
+  footer{padding:40px 0 70px;margin-top:30px;border-top:1px solid var(--line);font-family:var(--font-mono);font-size:.74rem;color:var(--code-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);width:min(560px,calc(100% - 36px));z-index:60;background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px -12px rgba(20,20,30,.35);padding:18px 20px 19px;opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .35s}
+  .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .toast-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .toast-badge{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--on-accent);background:var(--green);padding:3px 8px;border-radius:99px}
+  .toast-title{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);flex:1}
+  .toast-close{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:1.2rem;line-height:1;padding:2px 4px;border-radius:6px}
+  .toast-close:hover{color:var(--accent);background:var(--line)}
+  .toast-cmd{font-family:var(--font-mono);font-size:.82rem;color:var(--code-ink);background:var(--code-bg);border-radius:8px;padding:9px 12px;margin-bottom:12px;overflow-x:auto;white-space:pre;max-height:150px}
+  .toast-body{font-size:1rem;color:var(--ink);line-height:1.6}
+  .toast-progress{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 0 14px;width:100%}
+  .toast.show .toast-progress{animation:drain 7s linear forwards}
+  @keyframes drain{from{width:100%}to{width:0%}}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+  @media(max-width:540px){header{padding:42px 0 22px}.topic-sub{display:none}.cmd-code{font-size:.79rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header>
+    <div class="kicker">Shell · Bash &amp; Linux · CLI</div>
+    <h1><span class="mark">$</span> bash &amp; linux</h1>
+    <p class="lede">The shell is a small language wrapped around the filesystem and process table. This sheet covers the commands you use every day, the quoting rules that prevent disasters, and the safety habits that make scripts boring.</p>
+    <p class="hint">⌨ Gold blanks like <code>&lt;path&gt;</code> are editable. ⊕ Copying explains the command. ☀/☾ toggles light &amp; dark.</p>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="Search…  e.g. find, chmod" autocomplete="off">
+    </label>
+    <button class="btn" id="themeBtn" aria-label="Toggle light and dark mode">☀ Light</button>
+    <button class="btn" id="glossaryBtn">Glossary</button>
+    <button class="btn" id="expandAll">Expand all</button>
+    <button class="btn" id="collapseAll">Collapse all</button>
+  </div>
+
+  <div class="panel glossary" id="glossary">
+    <div class="panel-inner"><div class="panel-pad">
+      <h3>Shell glossary</h3>
+      <div class="sub">the terminal words, in plain language</div>
+      <dl class="gloss gloss-grid" id="glossList"></dl>
+    </div></div>
+  </div>
+
+  <nav class="index" id="index"></nav>
+  <main id="content"></main>
+  <div class="no-results" id="noResults">Nothing matches that search.</div>
+
+  <footer>
+    <span>Quote by default. Empty blanks copy as placeholders.</span>
+    <span><a href="#top">↑ back to top</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-top"><span class="toast-badge">copied</span><span class="toast-title">what this does</span><button class="toast-close" id="toastClose" aria-label="Dismiss">×</button></div>
+  <div class="toast-cmd" id="toastCmd"></div>
+  <div class="toast-body" id="toastBody"></div>
+  <div class="toast-progress"></div>
+</div>
+
+<script>
+/* =================================================================
+   EDIT CONTENT ② : PLACEHOLDER STYLE
+   'angle'     →  <name>   (use for CLI / shells / most languages)
+   'guillemet' →  ‹name›   (use when the language uses literal < >,
+                            e.g. HTML/XML markup, regex, Apex generics)
+   ================================================================= */
+const PLACEHOLDER_STYLE = 'angle';
+
+/* ===================== SCENARIOS ===================== */
+const SCENARIOS = [
+  {
+    q:`Find files and search their contents`,
+    when:`Start with the filesystem, then narrow by name or text. Keep the search rooted in a directory so it stays fast and predictable.`,
+    blocks:[ { label:`Name first, content second`, steps:[
+      [`find <path> -type f -name '*.java'`,`List matching files under a directory. find walks the tree; -type f skips directories and -name matches the basename. Quote the glob so the shell does not expand it first.`],
+      [`grep -RIn 'TODO' <path>`,`Search file contents recursively with line numbers. -I skips binary files and -n prints the line number. Add --include='*.java' to limit the file types.`],
+      [`find <path> -type f -print0 | xargs -0 grep -In 'TODO'`,`Pipe safely through xargs. -print0 and -0 use NUL separators, so filenames with spaces or newlines do not split into bogus arguments.`],
+    ]}]
+  },
+  {
+    q:`Process files with spaces safely`,
+    when:`A filename can contain a space, a quote or even a newline. Word splitting is the usual reason a loop works in testing and fails on a customer's machine.`,
+    blocks:[
+      { label:`Let find pass the paths`, steps:[
+        [`find <path> -type f -exec <command> {} +`,`find passes a batch of paths directly to the command. It handles spaces and newlines without shell word splitting and runs fewer processes than one command per file.`],
+      ]},
+      { label:`Read NUL-delimited paths`, steps:[
+        [`find <path> -type f -print0 | while IFS= read -r -d '' file; do <command> "$file"; done`,`read -r -d '' reads one NUL-terminated path at a time. IFS= prevents trimming and -r preserves backslashes. The loop runs in a subshell, so variables set inside it do not survive.`],
+      ]},
+      { label:`Quote the operands`, steps:[
+        [`cp -- <source> <destination>`,`Use -- before operands that may start with a dash. Quote both paths in the real command; an unquoted variable is split into words before cp sees it.`],
+      ]},
+    ]
+  },
+  {
+    q:`Find what is using a port`,
+    when:`Start with the listener, then inspect the process before killing anything.`,
+    blocks:[
+      { label:`List the listeners`, steps:[
+        [`ss -ltnp`,`Show listening TCP sockets and the owning process. -n keeps ports numeric; -p needs enough privilege to see other users' processes.`],
+      ]},
+      { label:`Inspect one port`, steps:[
+        [`lsof -nP -iTCP:<port> -sTCP:LISTEN`,`Find the process holding a specific port on macOS or Linux. -n avoids DNS lookups and -P keeps port numbers numeric.`],
+      ]},
+      { label:`Ask it to stop`, steps:[
+        [`kill -TERM <pid>`,`Ask the process to shut down cleanly. Always confirm the PID with ps first; a wrong PID can kill an unrelated service.`],
+      ]},
+      { label:`Force it only if needed`, steps:[
+        [`kill -KILL <pid>`,`Force a kill when SIGTERM is ignored ⚠️. SIGKILL cannot be caught, so the process gets no chance to flush buffers or clean up.`],
+      ]},
+    ]
+  },
+  {
+    q:`Watch a log or a service`,
+    when:`Follow new lines without reopening the file, and use the service manager when the app runs under systemd.`,
+    blocks:[
+      { label:`Follow a file`, steps:[
+        [`tail -f <logfile>`,`Print the end of the file and keep following appended lines. Press Ctrl-C to stop; the file is not modified.`],
+      ]},
+      { label:`Follow a systemd unit`, steps:[
+        [`journalctl -u <service> -f`,`Follow one systemd unit's journal. Add --since '10 min ago' or -p err to narrow the stream; the journal may need sudo for other users' units.`],
+      ]},
+      { label:`Find recent errors`, steps:[
+        [`grep -i 'error' <logfile> | tail -n 50`,`Filter and then show the latest matches. Put the filter before tail so you inspect the most recent errors rather than the first 50 matches.`],
+      ]},
+    ]
+  },
+  {
+    q:`Write a safe script skeleton`,
+    when:`A good script fails fast, quotes its variables, and cleans up temporary files even when it exits early.`,
+    blocks:[ { label:`Header, traps, cleanup`, steps:[
+      [`#!/usr/bin/env bash`,`Start with a portable Bash shebang. It finds bash on PATH instead of hard-coding /bin/bash, which matters on systems where Bash lives elsewhere.`],
+      [`set -euo pipefail`,`Fail on errors, reject unset variables, and propagate failures through pipelines. This turns many silent mistakes into immediate, visible failures.`],
+      [`tmp=$(mktemp -d)`,`Create a private temporary directory. Never build a predictable temp path by hand; mktemp avoids collisions and symlink attacks.`],
+      [`trap 'rm -rf "$tmp"' EXIT`,`Clean up on every exit path, including errors and Ctrl-C. Double-quote the variable and keep the trap short; it runs when the script leaves.`],
+    ]}]
+  },
+  {
+    q:`Check disk usage and permissions`,
+    when:`Before deleting anything, find out what is large and who can read it.`,
+    blocks:[ { label:`Size, space, access`, steps:[
+      [`du -sh <path>`,`Summarize the disk usage of a directory in human-readable units. Add --max-depth=1 to see which immediate child is responsible.`],
+      [`df -h`,`Show free space per filesystem. A full root filesystem and a full data volume are different problems; check the mount point, not just the percentage.`],
+      [`ls -ld <path>`,`Inspect the directory itself instead of its contents. The first character tells you the type; the next nine are the permission bits.`],
+      [`stat -c '%A %U %G %n' <path>`,`Print permissions, owner, group and name. On macOS use stat -f instead; the flag differs between GNU and BSD tools.`],
+    ]}]
+  },
+];
+
+/* ===================== REFERENCE ===================== */
+const REFERENCE = {
+  sectionTitle:`The Shell Model`,
+  sectionMeta:`commands · streams · permissions`,
+  accTitle:`Shell model`,
+  accSub:`text in, text out`,
+  blocks:[
+    { label:`Shell grammar`, kind:'grid', items:[
+      [`command arg1 arg2`,`run a program with arguments`],
+      [`a | b`,`feed a's stdout to b's stdin`],
+      [`> file`,`replace a file with stdout`],
+      [`>> file`,`append stdout to a file`],
+      [`2>&1`,`send stderr to the same place as stdout`],
+      [`a && b`,`run b only if a succeeds`],
+      [`a || b`,`run b only if a fails`],
+      [`$(command)`,`substitute the command's output`],
+    ]},
+    { label:`The orienting rule`, kind:'rule', html:`Quote by default. Double quotes keep a variable as one argument; single quotes keep every character literal. If a filename can contain a space, it can contain a newline, so prefer <code>-print0</code> and <code>-0</code> over word splitting.` },
+    { label:`Permissions at a glance`, kind:'grid', items:[
+      [`rwx`,`read, write, execute`],
+      [`u / g / o`,`user, group, other`],
+      [`chmod 755`,`rwxr-xr-x: owner writes, everyone reads`],
+      [`chmod +x`,`add execute for everyone`],
+      [`chown user:group`,`change owner and group`],
+      [`umask`,`default bits removed from new files`],
+      [`setuid / setgid`,`run as owner / inherit group`],
+      [`sticky bit`,`only the owner can delete in a shared dir`],
+    ]},
+    { label:`Safe patterns`, kind:'cmds', items:[
+      [`set -euo pipefail`,`Fail fast in scripts.`,`-e exits on a failed command, -u rejects unset variables, and pipefail makes a pipeline fail if any stage fails, not just the last one.`],
+      [`find <path> -type f -print0 | xargs -0 <command>`,`Handle awkward filenames.`,`NUL-delimited input keeps spaces and newlines inside one argument. Use -exec ... + when you do not need xargs batching.`],
+      [`trap 'rm -rf "$tmp"' EXIT`,`Clean up on every exit.`,`The EXIT trap runs after normal completion, an error, or a signal that terminates the shell. Keep it idempotent and fast.`],
+      [`command -v <command>`,`Check whether a command exists.`,`Portable across shells and better than which, which can return a shell function or an alias. It prints the path or returns non-zero.`],
+    ]},
+  ]
+};
+
+/* ===================== DATA ===================== */
+const DATA = [
+  { id:"basics", title:"Shell Basics", sub:"commands · variables · quoting", groups:[
+    { label:"Run and discover", items:[
+      [`<command> --help`,`Ask a command for usage.`,`Most GNU tools support --help; BSD/macOS tools often prefer man. Start here before searching the web for a flag.`],
+      [`man <command>`,`Read the manual page.`,`Press / to search, n for the next match, and q to quit. Sections matter: man 5 passwd is the file format, man 1 passwd is the command.`],
+      [`command -v <command>`,`Locate a command.`,`Prints the executable path or shell builtin. It returns non-zero when the command is missing, making it safe in an if.`],
+      [`history | tail -n 20`,`Review recent commands.`,`History is per-shell and may be shared. Ctrl-R searches backward interactively; prefix a command with a space to keep it out of history if HISTCONTROL ignores space.`],
+    ]},
+    { label:"Variables and quoting", items:[
+      [`name=<value>`,`Assign a shell variable.`,`No spaces around =. The value is not exported to child processes until you use export. Use single quotes for literal text and double quotes when you need expansion.`],
+      [`echo "$name"`,`Expand a variable safely.`,`Double quotes keep the value as one argument and preserve spaces. Unquoted expansion is split into words and can also be globbed.`],
+      [`echo '$name'`,`Keep text literal.`,`Single quotes disable every expansion, including variables and command substitution. You cannot put a single quote inside single quotes; close, escape and reopen instead.`],
+      [`files=$(find . -type f)`,`Capture command output.`,`The command substitution runs in a subshell and strips trailing newlines. For filenames, do not store the result in a string; use NUL-delimited find and a read loop.`],
+      [`echo $((2 + 3))`,`Do integer arithmetic.`,`Arithmetic expansion is integer-only in Bash. Use awk, bc or a language runtime for floating point.`],
+    ]},
+  ]},
+  { id:"files", title:"Files & Navigation", sub:"move · inspect · link", groups:[
+    { label:"Navigate and copy", items:[
+      [`pwd; ls -la`,`See where you are and what is there.`,`-l gives type, permissions, links, owner, size and time; -a includes dotfiles. Combine with cd or pushd to move around.`],
+      [`cp -a <source> <destination>`,`Copy a tree with attributes.`,`-a preserves permissions, timestamps and symlinks; -r alone is enough for a plain recursive copy. Add -i to prompt before overwriting.`],
+      [`mv -- <source> <destination>`,`Move or rename.`,`mv overwrites the destination by default; use -i or -n to control that. -- stops a filename beginning with a dash from being parsed as a flag.`],
+      [`rm -ri <path>`,`Remove recursively with prompts ⚠️.`,`There is no trash can and no undo. Run pwd and ls first. Never put a variable in rm -rf without checking it is set and correct.`],
+      [`mkdir -p <path>`,`Create a directory and its parents.`,`Existing directories are left alone, so the command is idempotent. Use -m to set permissions at creation time.`],
+    ]},
+    { label:"Inspect and link", items:[
+      [`file <path>`,`Identify a file by content.`,`The extension is only a hint; file reads magic bytes. It distinguishes text, JSON, executables, archives and image formats.`],
+      [`stat <path>`,`Show metadata.`,`Prints size, inode, permissions and timestamps. GNU stat uses -c for a custom format; macOS/BSD uses -f.`],
+      [`ln -s <target> <linkPath>`,`Create a symbolic link.`,`A symlink stores a path, not the file contents. Use ln -sfn to replace an existing symlink deliberately; a missing target creates a dangling link.`],
+      [`readlink -f <path>`,`Resolve a symlink.`,`Prints the canonical absolute path. On macOS use realpath or readlink without -f depending on the tool version.`],
+      [`find <path> -maxdepth 2 -type d`,`List directories with a depth limit.`,`maxdepth keeps the walk bounded. Swap -type d for -type f or add -name to filter, and use -print0 for pipelines.`],
+    ]},
+  ]},
+  { id:"text", title:"Viewing & Searching", sub:"read · filter · count", groups:[
+    { label:"Read a file", items:[
+      [`less <file>`,`Page through a file.`,`/ searches, n jumps to the next match, g goes to the top and G to the end. less does not load or rewrite the entire file.`],
+      [`head -n 20 <file>`,`Show the first lines.`,`The default is 10. head is useful for checking a header or schema before processing a large export.`],
+      [`tail -n 20 <file>`,`Show the last lines.`,`tail -f follows a growing file. Use tail -F when the file may be rotated, because -F reopens by name.`],
+      [`wc -l <file>`,`Count lines.`,`With multiple files it prints a total. It counts newline characters, so a file with text but no trailing newline reports one fewer line than you might expect.`],
+    ]},
+    { label:"Filter and count", items:[
+      [`grep -RIn 'TODO' <path>`,`Search recursively with line numbers.`,`-I skips binaries, -n shows the line number, and -R follows directories. Add --include='*.java' to narrow the file types.`],
+      [`rg -n 'TODO' <path>`,`Search with ripgrep.`,`rg respects .gitignore, skips binaries and is usually much faster than grep -R. Install it separately; it is not part of POSIX.`],
+      [`sort <file> | uniq -c | sort -nr`,`Count repeated lines.`,`uniq only collapses adjacent duplicates, so sort first. The second sort orders the counts; add head to see the top values.`],
+      [`cut -d, -f2 <file> | sort | uniq -c`,`Extract one CSV field and count it.`,`cut is simple and breaks on quoted commas. Use a real CSV parser or awk for production data with embedded delimiters.`],
+      [`tr -d '\\r' < <file>`,`Strip carriage returns.`,`Useful when a Windows export leaves CRLF line endings. tr works on characters, not fields; use dos2unix when you want the whole conversion.`],
+    ]},
+  ]},
+  { id:"pipes", title:"Pipes & Redirection", sub:"streams · exit codes · xargs", groups:[
+    { label:"Connect streams", items:[
+      [`<command> | <next-command>`,`Pipe stdout into stdin.`,`The left command writes to a pipe; the right reads it. The pipeline's status is usually the last command's unless pipefail is enabled.`],
+      [`<command> > <file>`,`Replace a file with stdout.`,`The shell truncates the file before the command runs, even if the command fails. Use >> to append or a temp file plus mv for atomic replacement.`],
+      [`<command> 2> <file>`,`Redirect stderr.`,`File descriptor 1 is stdout and 2 is stderr. To combine them in order, write > file 2>&1; reversing the order sends stderr to the old stdout.`],
+      [`<command> 2>&1 | tee <log>`,`See and save combined output.`,`2>&1 points stderr at the same pipe as stdout; tee copies the stream to the terminal and the log. It can mask the command's exit status, so use pipefail.`],
+    ]},
+    { label:"Feed commands safely", items:[
+      [`command | xargs -n 1 <command>`,`Build arguments from stdin.`,`xargs splits on whitespace by default, which breaks on filenames with spaces. Prefer -0 when the producer can emit NUL-delimited input.`],
+      [`find <path> -print0 | xargs -0 <command>`,`NUL-delimited xargs.`,`-print0 and -0 keep each path as one argument. This is the safe default for a file list, especially when users can create the names.`],
+      [`<command> > >(tee <log>)`,`Process substitution.`,`The command sees a path connected to tee. It is a Bash feature, not POSIX sh, and the process timing can be surprising.`],
+      [`<command>; echo $?`,`Inspect the exit status.`,`Zero means success; non-zero means failure. The status is overwritten by the next command, so capture it immediately or use if.`],
+    ]},
+  ]},
+  { id:"perms", title:"Permissions & Ownership", sub:"rwx · chmod · sudo", groups:[
+    { label:"Read the bits", items:[
+      [`ls -l <path>`,`Read permissions.`,`The first character is the type; then rwx for user, group and other. A lowercase s or t means setuid, setgid or sticky, and an uppercase letter means the execute bit is missing.`],
+      [`stat -c '%A %a %U %G %n' <path>`,`Show symbolic and numeric modes.`,`%A is the symbolic mode, %a the octal mode, %U the owner and %G the group. GNU stat; macOS uses -f with different format letters.`],
+      [`id`,`Show your identity.`,`Prints your UID, primary GID and supplementary groups. A permission denied error often means your group is not the one you assumed.`],
+    ]},
+    { label:"Change access", items:[
+      [`chmod 755 <path>`,`Set rwxr-xr-x.`,`The owner can read, write and execute; group and others can read and execute. Numeric mode is octal: 4 read, 2 write, 1 execute.`],
+      [`chmod u+x <file>`,`Add execute for the owner.`,`Symbolic modes are easier to audit: u/g/o, +/=/- and r/w/x. chmod -R applies recursively; be careful on a whole tree.`],
+      [`chown <user>:<group> <path>`,`Change owner and group.`,`Usually requires root. Use chown -R only when every file in the tree should change; a broad recursive chown can break a system directory.`],
+      [`umask 022`,`Set default permissions.`,`New directories start at 777 minus the mask and files at 666 minus the mask, so 022 gives 755 and 644. The mask belongs in your shell profile or service unit, not every script.`],
+      [`sudo -u <user> <command>`,`Run as another user.`,`Prefer a specific user over a root shell. sudo logs the command; sudo -i starts an interactive root shell and is harder to audit.`],
+    ]},
+  ]},
+  { id:"process", title:"Processes & Signals", sub:"find · stop · background", groups:[
+    { label:"Inspect processes", items:[
+      [`ps aux`,`List processes.`,`BSD-style columns: user, PID, CPU, memory, command. On Linux, ps -ef gives a different but common view; both show the command line.`],
+      [`pgrep -af <process>`,`Find a process by name.`,`-a prints the full command line and -f matches the whole command. A broad pattern can match your own pgrep; check the output before killing.`],
+      [`top -p <pid>`,`Watch one process.`,`Press P to sort by CPU and M by memory; q quits. htop is a friendlier alternative when installed.`],
+      [`jobs -l`,`List background jobs.`,`The shell prints job numbers and PIDs. Use fg %1 to bring job 1 to the foreground and bg %1 to resume it in the background.`],
+    ]},
+    { label:"Signal and detach", items:[
+      [`kill -TERM <pid>`,`Ask a process to stop.`,`SIGTERM is catchable, so the program can flush and clean up. Wait a few seconds before escalating; a graceful shutdown may take time.`],
+      [`kill -KILL <pid>`,`Force termination ⚠️.`,`SIGKILL cannot be caught or ignored. The process gets no cleanup, which can leave locks or partial files. Use it only after TERM fails.`],
+      [`nohup <command> > <log> 2>&1 &`,`Keep a command after logout.`,`nohup ignores SIGHUP and the trailing ampersand backgrounds the job. Redirect both streams or the process may block on a closed terminal.`],
+      [`disown -h %1`,`Protect a background job from the shell.`,`The job stays alive after the shell exits. Combine it with nohup or a process manager for anything long-lived.`],
+      [`wait <pid>`,`Wait for a child.`,`Returns the child's exit status. Without arguments it waits for all background jobs; with a PID it waits for that one.`],
+    ]},
+  ]},
+  { id:"network", title:"Networking", sub:"curl · ports · ssh", groups:[
+    { label:"Call HTTP", items:[
+      [`curl -i <url>`,`Fetch a URL with headers.`,`-i includes the response headers; -I asks for headers only with a HEAD request. Add -L to follow redirects and -f to fail on HTTP errors.`],
+      [`curl -fsSL <url> -o <file>`,`Download safely.`,`-f fails on 4xx/5xx, -s silences progress, -S shows errors and -L follows redirects. Always inspect the downloaded file before executing it.`],
+      [`curl -X POST -H 'Content-Type: application/json' -d @<file> <url>`,`Send a JSON request body.`,`-d @file reads the body from disk, keeping secrets out of shell history. Use --data-binary if exact bytes matter.`],
+      [`wget -q <url>`,`Download with wget.`,`-q suppresses progress. wget follows redirects and supports resuming with -c; curl is more common in scripts.`],
+    ]},
+    { label:"Ports and remote hosts", items:[
+      [`ss -ltnp`,`List listening TCP sockets.`,`-l shows listeners, -t TCP, -n numeric ports and -p the process. On macOS, lsof -iTCP -sTCP:LISTEN is the usual substitute.`],
+      [`lsof -nP -iTCP:<port> -sTCP:LISTEN`,`Find the process on a port.`,`Works on Linux and macOS. -n avoids DNS and -P keeps port numbers numeric. You may need sudo to see processes owned by others.`],
+      [`nc -zv <host> <port>`,`Test a TCP connection.`,`-z scans without sending data and -v reports the result. A closed port fails fast; a filtered port may hang until timeout.`],
+      [`ssh <user>@<host>`,`Open a remote shell.`,`Use keys, not passwords. -p changes the port and -J jumps through a bastion. Put host aliases and identities in ~/.ssh/config.`],
+      [`rsync -av --delete <src>/ <user>@<host>:<dest>/`,`Sync a directory.`,`A trailing slash on the source means its contents. --delete removes files at the destination that are gone from the source ⚠️; dry-run with -n first.`],
+    ]},
+  ]},
+  { id:"textproc", title:"Text Processing", sub:"sed · awk · jq", groups:[
+    { label:"Transform lines", items:[
+      [`sed -i 's/old/new/g' <file>`,`Replace text in place ⚠️.`,`GNU sed accepts -i directly; BSD/macOS sed needs -i ''. Without a backup suffix, an in-place edit is not undoable. Test on stdout first.`],
+      [`sed -n '10,20p' <file>`,`Print a line range.`,`-n suppresses the default print; 10,20p prints lines 10 through 20 inclusive. Use $ for the last line.`],
+      [`awk '{print $1}' <file>`,`Print the first field.`,`awk splits on runs of whitespace by default. Use -F, for CSV-style fields; for quoted CSV, use a real parser.`],
+      [`awk -F: '$3 >= 1000 {print $1}' /etc/passwd`,`Filter and project fields.`,`The pattern runs per line and the block prints when it matches. This lists regular user names with UID 1000 or higher.`],
+    ]},
+    { label:"Sort, combine and query", items:[
+      [`sort -k2,2 -n <file>`,`Sort by a numeric field.`,`-k2,2 restricts the key to field 2; -n compares numerically. Without -n, 10 sorts before 2 lexically.`],
+      [`sort <file> | uniq -c | sort -nr | head`,`Top repeated lines.`,`This is the standard frequency pipeline. uniq only sees adjacent duplicates, so the first sort is required.`],
+      [`jq '.items[] | .name' <file>`,`Query JSON.`,`jq streams each item and prints its name. Use -r for raw strings, -e to set exit status on false/null, and . to validate JSON.`],
+      [`diff -u <old> <new>`,`Compare two files.`,`Unified diff shows context and changes; it is the format patch and git apply understand. Exit status 1 means the files differ, not that diff failed.`],
+      [`column -t -s, <file>`,`Align fields for reading.`,`Pretty-prints delimited text. It is for humans, not machine parsing; quoting and embedded delimiters can still break the display.`],
+    ]},
+  ]},
+  { id:"scripts", title:"Scripting", sub:"arguments · control flow · traps", groups:[
+    { label:"Program shape", items:[
+      [`#!/usr/bin/env bash`,`Choose the interpreter.`,`The shebang must be the first line. env finds bash on PATH, which is more portable than /bin/bash but still assumes Bash, not sh.`],
+      [`name() { <command> "$@"; }`,`Define a function.`,`"$@" forwards every argument as a separate quoted word. Use local for variables inside functions so you do not leak state.`],
+      [`if [ -f <file> ]; then <command>; fi`,`Test a condition.`,`[ is the test builtin; the spaces inside the brackets are required. [[ ]] is a Bash extension with safer pattern matching.`],
+      [`for file in *.txt; do <command> "$file"; done`,`Loop over matches.`,`If no file matches, the literal pattern is used unless nullglob is set. Quote "$file" and consider find -print0 for recursive or untrusted trees.`],
+      [`echo "$1"; echo "$@"`,`Read arguments.`,`$1 is the first argument, $# is the count and "$@" expands to all arguments as separate words. "$*" joins them into one string, which is rarely what you want.`],
+    ]},
+    { label:"Robustness", items:[
+      [`set -euo pipefail`,`Fail fast.`,`-e has exceptions (conditions, &&/||, command substitutions) and is not a complete error strategy. Check critical commands explicitly and test the script.`],
+      [`trap 'echo interrupted' INT TERM`,`Handle signals.`,`The trap runs when the shell receives the signal. For cleanup that must happen on every exit, trap ... EXIT instead.`],
+      [`tmp=$(mktemp -d)`,`Create a safe temp dir.`,`mktemp creates a unique path with restrictive permissions. Clean it with an EXIT trap, and quote the variable everywhere.`],
+      [`read -r -p 'Continue? ' answer`,`Prompt without backslash mangling.`,`-r preserves backslashes; -p prints a prompt only when input comes from a terminal. Validate the answer instead of trusting it.`],
+      [`shellcheck <script>`,`Lint a shell script.`,`ShellCheck catches quoting, word-splitting and portability bugs before production. It is not a proof of correctness, but it is a strong first pass.`],
+    ]},
+  ]},
+  { id:"system", title:"System & Services", sub:"disks · units · schedules", groups:[
+    { label:"Inspect the host", items:[
+      [`uname -a`,`Show the kernel and architecture.`,`Useful when a binary or package fails to run. On macOS, uname reports Darwin; on Linux, the kernel version is not the distribution version.`],
+      [`df -h; du -sh <path>`,`Check space and size.`,`df reports filesystem free space; du reports directory usage. They can disagree because of deleted-but-open files, reserved blocks or different mount points.`],
+      [`free -h`,`Show memory and swap.`,`Linux only. “Available” is a better signal than “free”; the kernel uses spare memory for cache and can reclaim it.`],
+      [`uptime`,`Show load and uptime.`,`Load average is runnable plus uninterruptible tasks. Compare it with the CPU count; a load of 4 means different things on 2 and 16 cores.`],
+    ]},
+    { label:"Services and schedules", items:[
+      [`systemctl status <service>`,`Inspect a systemd unit.`,`Shows active state, recent logs and the unit file path. restart, reload and enable are separate actions; enable only controls boot startup.`],
+      [`journalctl -u <service> --since '1 hour ago'`,`Read recent service logs.`,`Filters the journal by unit and time. Add -p err for errors and -f to follow. The journal may be persistent or volatile depending on configuration.`],
+      [`crontab -e`,`Edit your cron schedule.`,`Each line is minute, hour, day-of-month, month, day-of-week, then command. Cron has a minimal PATH and environment; use absolute paths and redirect output.`],
+      [`systemctl list-timers`,`List scheduled systemd timers.`,`Timers are the modern alternative to cron and can log through the journal. Check NEXT and LAST to confirm the schedule is actually firing.`],
+      [`date -u; date`,`Compare UTC and local time.`,`Scripts should usually log UTC. A server configured for the wrong zone makes logs and cron schedules misleading.`],
+    ]},
+  ]},
+];
+
+/* ===================== GLOSSARY ===================== */
+const GLOSSARY = [
+  [`Shell`,`The program that reads commands, expands variables and globs, runs processes and connects their streams. Bash is one shell; sh is a smaller standard.`],
+  [`Argument`,`One word passed to a command. Quoting decides where the word boundaries are.`],
+  [`Glob`,`A filename pattern such as *.java that the shell expands before the command runs.`],
+  [`Pipeline`,`A chain of commands connected by |, where each command's stdout becomes the next command's stdin.`],
+  [`Redirection`,`Connecting a command's streams to files or other descriptors with >, >>, 2> or 2>&1.`],
+  [`stdin, stdout, stderr`,`The three standard streams: input, normal output and error output.`],
+  [`Exit status`,`A number a process returns: 0 means success, non-zero means failure. Check it with $? or if.`],
+  [`Variable expansion`,`Replacing $name with its value. Double quotes preserve it as one word; single quotes disable expansion entirely.`],
+  [`Shebang`,`The #! line at the top of a script that names the interpreter.`],
+  [`POSIX`,`The portable Unix standard. A POSIX sh script avoids Bash-only features such as [[ ]] and arrays.`],
+  [`Permission bits`,`The read/write/execute flags for user, group and other, shown by ls -l and set by chmod.`],
+  [`umask`,`The mask that removes permission bits from newly created files and directories.`],
+  [`PID`,`Process ID: the number the kernel uses to identify a running process.`],
+  [`Signal`,`An asynchronous notification such as SIGTERM or SIGKILL. SIGTERM can be caught; SIGKILL cannot.`],
+  [`systemd unit`,`A service, timer or mount managed by systemd. Inspect it with systemctl and its logs with journalctl.`],
+  [`cron`,`A scheduler that runs commands at fixed times. It has a minimal environment, so scripts must set their own PATH.`],
+];
+
+/* ===================== ENGINE (do not edit below) ===================== */
+const escAttr = s => s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PH = PLACEHOLDER_STYLE==='guillemet'
+  ? { split:/(‹[^›]+›)/g, match:/^‹([^›]+)›$/, wrap:n=>'‹'+n+'›' }
+  : { split:/(<[A-Za-z][\w.\-/:@#]*>)/g, match:/^<([A-Za-z][\w.\-/:@#]*)>$/, wrap:n=>'<'+n+'>' };
+
+function buildCommandHTML(cmd){
+  return cmd.split(PH.split).map(p=>{
+    const m = p.match(PH.match);
+    if(m){ const n=m[1]; return `<input class="ph" data-ph="${escAttr(n)}" placeholder="${escAttr(n)}" size="${Math.max(n.length,2)}" spellcheck="false" autocomplete="off">`; }
+    return p ? `<span class="lit">${escHtml(p)}</span>` : '';
+  }).join('');
+}
+function readCommand(codeEl){
+  let out='';
+  codeEl.childNodes.forEach(node=>{
+    if(node.nodeType===1 && node.classList.contains('ph')){ const v=node.value.trim(); out += v ? v : PH.wrap(node.dataset.ph); }
+    else { out += node.textContent; }
+  });
+  return out;
+}
+const cmdRow = (cmd,explain)=>`<div class="cmd"><code class="cmd-code">${buildCommandHTML(cmd)}</code><button class="copy" data-explain="${escAttr(explain)}" aria-label="Copy">copy</button></div>`;
+
+const content=document.getElementById('content'), index=document.getElementById('index');
+function addChip(label,target,lead){const a=document.createElement('a');a.href='#'+target;a.textContent=label;a.dataset.target=target;if(lead)a.classList.add('lead');index.appendChild(a);}
+addChip('★ Scenarios','scenarios',true); addChip('★ '+REFERENCE.accTitle.split(' ')[0],'reference',true);
+DATA.forEach(t=>addChip(t.title.split('(')[0].trim(), t.id));
+
+/* glossary */
+document.getElementById('glossList').innerHTML = GLOSSARY.map(([t,d])=>`<div><dt>${escHtml(t)}</dt><dd>${d}</dd></div>`).join('');
+
+/* scenarios */
+const scn=document.createElement('section'); scn.id='scenarios';
+let sH=`<div class="section-head"><h2>Scenarios &amp; Recipes</h2><span class="meta">"how do I…" → exact steps</span></div>`;
+SCENARIOS.forEach((s,i)=>{
+  let body=''; if(s.when) body+=`<p class="scn-when">${s.when}</p>`; let sb=s.q;
+  s.blocks.forEach(b=>{
+    body+=`<div class="scn-block">`; if(b.label) body+=`<div class="block-label">${b.label}</div>`; body+=`<ol class="steps">`;
+    b.steps.forEach(([c,n])=>{ sb+=' '+c+' '+n; body+=`<li class="step"><span class="step-n">•</span><div class="step-main">${cmdRow(c,n)}<div class="step-note">${n}</div></div></li>`; });
+    body+=`</ol>`; if(b.steps.length>1) body+=`<button class="copy-all">Copy these steps</button>`; body+=`</div>`;
+  });
+  sH+=`<div class="scenario searchable" data-search="${escAttr(sb.toLowerCase())}"><button class="scn-head" aria-expanded="false"><span class="scn-icon">${i+1}</span><span class="scn-q">${s.q}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="scn-body"><div class="scn-inner"><div class="scn-pad">${body}</div></div></div></div>`;
+});
+scn.innerHTML=sH; content.appendChild(scn);
+document.querySelectorAll('.scn-block .steps').forEach(ol=>ol.querySelectorAll('.step-n').forEach((n,i)=>n.textContent=i+1));
+
+/* reference */
+const ref=document.createElement('section'); ref.id='reference';
+let rb='';
+REFERENCE.blocks.forEach(b=>{
+  rb+=`<div class="group-label">${b.label}</div>`;
+  if(b.kind==='grid') rb+=`<div class="types">${b.items.map(([t,d])=>`<div class="type"><b>${escHtml(t)}</b><span>${escHtml(d)}</span></div>`).join('')}</div>`;
+  else if(b.kind==='rule') rb+=`<p class="conv-rule">${b.html}</p>`;
+  else if(b.kind==='cmds') rb+=b.items.map(([c,desc,ex])=>`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+ex).toLowerCase())}">${cmdRow(c,ex)}<div class="desc">${desc}</div></div>`).join('');
+});
+ref.innerHTML=`<div class="section-head"><h2>${REFERENCE.sectionTitle}</h2><span class="meta">${REFERENCE.sectionMeta}</span></div><div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">★</span><span class="topic-title">${REFERENCE.accTitle}</span><span class="topic-sub">${REFERENCE.accSub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${rb}</div></div></div></div>`;
+content.appendChild(ref);
+
+/* topics */
+DATA.forEach((topic,i)=>{
+  const sec=document.createElement('section'); sec.id=topic.id; let gh='';
+  topic.groups.forEach(g=>{
+    gh+=`<div class="group"><div class="group-label">${g.label}</div>`;
+    g.items.forEach(([c,desc,ex])=>{ gh+=`<div class="cmd-block searchable" data-search="${escAttr((c+' '+desc+' '+(ex||'')).toLowerCase())}">${cmdRow(c,ex||desc)}<div class="desc">${desc}</div></div>`; });
+    gh+=`</div>`;
+  });
+  sec.innerHTML=`<div class="topic"><button class="topic-head" aria-expanded="false"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="topic-title">${topic.title}</span><span class="topic-sub">${topic.sub}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button><div class="topic-body"><div class="topic-body-inner"><div class="topic-pad">${gh}</div></div></div></div>`;
+  content.appendChild(sec);
+});
+
+/* accordion */
+function setOpen(el,open){el.classList.toggle('open',open);const h=el.querySelector('[aria-expanded]');if(h)h.setAttribute('aria-expanded',open);}
+document.querySelectorAll('.topic-head, .scn-head').forEach(h=>h.addEventListener('click',()=>{const t=h.closest('.topic, .scenario');setOpen(t,!t.classList.contains('open'));}));
+document.getElementById('expandAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,true));
+document.getElementById('collapseAll').onclick=()=>document.querySelectorAll('.topic, .scenario').forEach(t=>setOpen(t,false));
+index.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById(a.dataset.target);const acc=s.querySelector('.topic, .scenario');if(acc)setOpen(acc,true);}));
+
+/* glossary toggle */
+const glossary=document.getElementById('glossary'), glossaryBtn=document.getElementById('glossaryBtn');
+glossaryBtn.onclick=()=>{const o=glossary.classList.toggle('open');glossaryBtn.classList.toggle('active',o);};
+
+/* theme toggle — dark by default; in-memory only (browser storage fails inside sandboxed artifacts) */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(mode){document.documentElement.setAttribute('data-theme',mode);themeBtn.textContent=mode==='dark'?'☀ Light':'☾ Dark';}
+themeBtn.onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyTheme('dark');
+
+/* placeholder inputs */
+content.addEventListener('input',e=>{
+  const inp=e.target; if(!inp.classList||!inp.classList.contains('ph')) return;
+  inp.size=Math.max(inp.value.length||inp.placeholder.length,2); inp.classList.toggle('filled',inp.value.trim().length>0);
+  inp.closest('.cmd-code').querySelectorAll('.ph').forEach(o=>{ if(o!==inp&&o.dataset.ph===inp.dataset.ph){o.value=inp.value;o.size=Math.max(o.value.length||o.placeholder.length,2);o.classList.toggle('filled',o.value.trim().length>0);} });
+});
+content.addEventListener('click',e=>{ if(e.target.classList&&e.target.classList.contains('ph')) e.stopPropagation(); });
+
+/* toast */
+const toast=document.getElementById('toast'),toastCmd=document.getElementById('toastCmd'),toastBody=document.getElementById('toastBody');let toastTimer;
+function showToast(cmd,ex){toastCmd.textContent=cmd;toastBody.textContent=ex;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),7000);}
+document.getElementById('toastClose').onclick=()=>toast.classList.remove('show');
+
+/* copy */
+content.addEventListener('click',e=>{
+  const btn=e.target.closest('.copy');
+  if(btn){ const code=btn.parentElement.querySelector('.cmd-code'); const text=readCommand(code);
+    navigator.clipboard.writeText(text).then(()=>{btn.textContent='copied';btn.classList.add('done');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('done');},1300);showToast(text,btn.dataset.explain);}); return; }
+  const ca=e.target.closest('.copy-all');
+  if(ca){ const block=ca.closest('.scn-block'); const text=[...block.querySelectorAll('.cmd-code')].map(readCommand).join('\n');
+    navigator.clipboard.writeText(text).then(()=>{ca.textContent='copied all';ca.classList.add('done');setTimeout(()=>{ca.textContent='Copy these steps';ca.classList.remove('done');},1500);showToast(text,'The key steps in order. Fill any blanks, then run or assemble them.');}); }
+});
+
+/* search */
+const search=document.getElementById('search'),noResults=document.getElementById('noResults');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll('.searchable').forEach(el=>{el.style.display=(!q||el.dataset.search.includes(q))?'':'none';});
+  document.querySelectorAll('.group').forEach(g=>{g.style.display=[...g.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')?'':'none';});
+  let any=false;
+  document.querySelectorAll('main section').forEach(sec=>{
+    const vis=[...sec.querySelectorAll('.searchable')].some(e=>e.style.display!=='none'); sec.style.display=vis?'':'none';
+    if(vis){any=true; if(q){ sec.querySelectorAll('.topic').forEach(t=>{ if([...t.querySelectorAll('.searchable')].some(e=>e.style.display!=='none')) setOpen(t,true); }); sec.querySelectorAll('.scenario.searchable').forEach(s=>{ if(s.style.display!=='none') setOpen(s,true); }); }}
+  });
+  noResults.style.display=any?'none':'block';
+});
+
+/* initial state: first scenario + first topic open */
+const firstScn=document.querySelector('#scenarios .scenario'); if(firstScn) setOpen(firstScn,true);
+const firstTopic=document.querySelector('#'+DATA[0].id+' .topic'); if(firstTopic) setOpen(firstTopic,true);
+</script>
+</body>
+</html>
