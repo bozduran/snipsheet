@@ -24,7 +24,7 @@ const DANGEROUS_APIS = [
 
 test('bundled sheets contain no active network or script-injection features', () => {
   const files = sheetFiles().filter((file) => file !== 'cheatsheet-template.html');
-  assert.equal(files.length, 19);
+  assert.equal(files.length, 20);
 
   for (const file of files) {
     const html = readSheet(file);
